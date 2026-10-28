@@ -1,0 +1,41 @@
+/* ScamShield TR - Analiz sonucu paneli */
+.ss-result-pending {
+    padding: 20px 22px;
+    border-radius: 16px;
+    border: 1px solid #cee6f5;
+    background: #f1f9fd;
+    color: #173b55;
+}
+.ss-result-pending p {
+    margin: 9px 0 0;
+    color: #4c687b;
+    line-height: 1.6;
+}
+.ss-result-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border-radius: 18px;
+    margin: 14px 0 20px;
+    border: 1px solid #dce6ef;
+}
+.ss-result-icon { font-size: 2rem; }
+.ss-result-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    opacity: .75;
+}
+.ss-result-banner h3 {
+    margin: 4px 0 0;
+    font-size: 1.4rem;
+    font-weight: 750;
+}
+.ss-result-normal { background: #e9f8f0; color: #166a45; }
+.ss-result-spam { background: #fff7e9; color: #93621c; }
+.ss-result-phishing { background: #fdf0f0; color: #a3323e; }
+@media (max-width: 650px) {
+    .ss-result-banner { padding: 15px; gap: 10px; }
+    .ss-result-banner h3 { font-size: 1.15rem; }
+}
