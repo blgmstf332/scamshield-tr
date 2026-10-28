@@ -1,5 +1,5 @@
 
-/* ScamShield TR - Ana tasarım */
+/* ScamShield TR - Ana Sayfa Tasarımı */
 
 .stApp {
     background-color: #f4f8ff;
@@ -12,21 +12,29 @@
     color: #13243c;
 }
 
+/* Streamlit üst çubuğu */
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
 .block-container {
     max-width: 1250px;
-    padding-top: 2rem;
+    padding-top: 5rem !important;
     padding-bottom: 3rem;
 }
 
+/* Üst menü */
 .ss-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 14px 22px;
-    background: rgba(255,255,255,.9);
+    background: rgba(255,255,255,.95);
+    padding: 16px 24px;
     border: 1px solid #e0eaf4;
     border-radius: 18px;
-    margin-bottom: 24px;
+    margin: 12px 0 24px;
+    position: relative;
+    z-index: 1;
 }
 
 .ss-brand {
@@ -41,6 +49,7 @@
     font-weight: 600;
 }
 
+/* Karşılama alanı */
 .ss-hero {
     background: linear-gradient(120deg, #ffffff, #e7f7fc);
     border: 1px solid #d8eaf5;
@@ -75,6 +84,7 @@
     line-height: 1.7;
 }
 
+/* Özellik kartları */
 .ss-card {
     background: rgba(255,255,255,.94);
     border: 1px solid #dce9f4;
@@ -96,6 +106,7 @@
     line-height: 1.6;
 }
 
+/* Güvenlik bilgilendirmesi */
 .ss-tip {
     background: #fff8e9;
     color: #885b18;
@@ -105,6 +116,7 @@
     margin: 14px 0;
 }
 
+/* Alt bilgi */
 .ss-footer {
     text-align: center;
     color: #718398;
@@ -114,6 +126,7 @@
     border-top: 1px solid #dce7f1;
 }
 
+/* Analiz butonları */
 .stButton > button[kind="primary"] {
     background: linear-gradient(100deg, #1878c8, #12a995);
     border: 0;
@@ -131,25 +144,21 @@
     border-radius: 12px;
 }
 
+/* Mobil uyumluluk */
 @media (max-width: 700px) {
-    .ss-header { padding: 12px; }
-    .ss-tag { display: none; }
-    .ss-hero { padding: 24px; }
-    .ss-card { min-height: auto; }
-}
-/* Streamlit üst çubuğuyla çakışmayı önle */
-[data-testid="stHeader"] {
-    background: transparent;
-}
+    .ss-header {
+        padding: 12px;
+    }
 
-/* Ana içeriği üst çubuktan uzaklaştır */
-.block-container {
-    padding-top: 5rem !important;
-}
+    .ss-tag {
+        display: none;
+    }
 
-/* Üst menünün güvenli görünmesi */
-.ss-header {
-    position: relative;
-    z-index: 1;
-    margin-top: 12px;
+    .ss-hero {
+        padding: 24px;
+    }
+
+    .ss-card {
+        min-height: auto;
+    }
 }
