@@ -1,7 +1,8 @@
 
 from pathlib import Path
 import streamlit as st
-
+from PIL import Image
+from modules.ocr import extract_text_from_image
 # Sayfa ayarları
 st.set_page_config(
     page_title="ScamShield TR | Siber Güvenlik",
@@ -123,18 +124,57 @@ with tab1:
             <p>🏦 Banka veya kurum taklidi</p>
         </div>
         """)
-
+    
 with tab2:
     st.markdown("#### 🖼️ Görsel Analizi")
+    st.write(
+        "SMS, WhatsApp veya e-posta ekran görüntüsünü "
+        "yükleyerek içerisindeki yazıları okuyabilirsiniz."
+    )
+
     uploaded_image = st.file_uploader(
         "Ekran görüntüsü yükleyin",
         type=["png", "jpg", "jpeg"],
         key="image_upload"
     )
 
-    if uploaded_image:
-        st.image(uploaded_image, caption="Yüklenen görsel")
-        st.info("Görsel alındı. OCR analizi henüz etkin değil.")
+    if uploaded_image is not None:
+        try:
+            image = Image.open(uploaded_image)
+
+            st.image(
+                image,
+                caption="Yüklenen ekran görüntüsü",
+                use_container_width=True
+            )
+
+            if st.button("🔎 Görseldeki Metni Oku"):
+                with st.spinner("Görseldeki metin okunuyor..."):
+                    extracted_text = extract_text_from_image(image)
+
+                if extracted_text:
+                    st.success("Görselden metin çıkarıldı.")
+
+                    st.text_area(
+                        "OCR ile çıkarılan metin",
+                        value=extracted_text,
+                        height=180
+                    )
+
+                    st.info(
+                        "Metin başarıyla çıkarıldı. "
+                        "Dolandırıcılık sınıflandırması "
+                        "BERTurk modeli eklendiğinde yapılacak."
+                    )
+
+                else:
+                    st.warning(
+                        "Görselde okunabilir metin bulunamadı."
+                    )
+
+        except Exception as error:
+            st.error(f"Görsel işlenirken hata oluştu: {error}")
+
 
 with tab3:
     st.markdown("#### 🎙️ Ses Analizi")
