@@ -2,3 +2,4 @@ streamlit>=1.40,<2.0
 pytesseract>=0.3.13,<0.4
 Pillow>=10,<13
 pandas==2.2.3
+faster-whisper>=1.2,<2.0
