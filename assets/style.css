@@ -1,0 +1,155 @@
+
+/* ScamShield TR - Ana tasarım */
+
+.stApp {
+    background-color: #f4f8ff;
+    background-image:
+        linear-gradient(rgba(29, 91, 160, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(29, 91, 160, .045) 1px, transparent 1px),
+        radial-gradient(circle at 85% 5%, #d8f9f4, transparent 35%),
+        radial-gradient(circle at 5% 20%, #dceeff, transparent 35%);
+    background-size: 38px 38px, 38px 38px, auto, auto;
+    color: #13243c;
+}
+
+.block-container {
+    max-width: 1250px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+.ss-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 22px;
+    background: rgba(255,255,255,.9);
+    border: 1px solid #e0eaf4;
+    border-radius: 18px;
+    margin-bottom: 24px;
+}
+
+.ss-brand {
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: #123456;
+}
+
+.ss-tag {
+    font-size: .85rem;
+    color: #168676;
+    font-weight: 600;
+}
+
+.ss-hero {
+    background: linear-gradient(120deg, #ffffff, #e7f7fc);
+    border: 1px solid #d8eaf5;
+    border-radius: 24px;
+    padding: 42px;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 32px rgba(24,67,110,.07);
+}
+
+.ss-pill {
+    display: inline-block;
+    background: #d9f7ed;
+    color: #08745d;
+    border-radius: 30px;
+    padding: 7px 14px;
+    font-weight: 700;
+    font-size: .8rem;
+}
+
+.ss-hero h1 {
+    font-size: clamp(2rem, 4vw, 3.3rem);
+    font-weight: 800;
+    color: #12253e;
+    margin: 18px 0 12px;
+    line-height: 1.15;
+}
+
+.ss-hero p {
+    color: #4b6178;
+    font-size: 1.05rem;
+    max-width: 700px;
+    line-height: 1.7;
+}
+
+.ss-card {
+    background: rgba(255,255,255,.94);
+    border: 1px solid #dce9f4;
+    border-radius: 18px;
+    padding: 22px;
+    min-height: 155px;
+    box-shadow: 0 6px 22px rgba(23,66,110,.045);
+}
+
+.ss-card h3 {
+    color: #19314e;
+    font-size: 1.08rem;
+    margin: 0 0 12px;
+}
+
+.ss-card p {
+    color: #5c7084;
+    font-size: .93rem;
+    line-height: 1.6;
+}
+
+.ss-tip {
+    background: #fff8e9;
+    color: #885b18;
+    border-left: 4px solid #eba630;
+    padding: 15px 18px;
+    border-radius: 12px;
+    margin: 14px 0;
+}
+
+.ss-footer {
+    text-align: center;
+    color: #718398;
+    font-size: .85rem;
+    margin-top: 40px;
+    padding-top: 22px;
+    border-top: 1px solid #dce7f1;
+}
+
+.stButton > button[kind="primary"] {
+    background: linear-gradient(100deg, #1878c8, #12a995);
+    border: 0;
+    border-radius: 12px;
+    font-weight: 700;
+    min-height: 46px;
+}
+
+.stButton > button[kind="primary"]:hover {
+    background: #116ba9;
+    color: white;
+}
+
+.stTextArea textarea {
+    border-radius: 12px;
+}
+
+@media (max-width: 700px) {
+    .ss-header { padding: 12px; }
+    .ss-tag { display: none; }
+    .ss-hero { padding: 24px; }
+    .ss-card { min-height: auto; }
+}
+/* Streamlit üst çubuğuyla çakışmayı önle */
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+/* Ana içeriği üst çubuktan uzaklaştır */
+.block-container {
+    padding-top: 5rem !important;
+}
+
+/* Üst menünün güvenli görünmesi */
+.ss-header {
+    position: relative;
+    z-index: 1;
+    margin-top: 12px;
+}
