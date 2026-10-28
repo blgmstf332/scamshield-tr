@@ -1,0 +1,1 @@
+"""ScamShield TR arayuz bilesenleri."""

@@ -1,4 +1,3 @@
-
 from io import BytesIO
 from pathlib import Path
 import hashlib
@@ -11,6 +10,7 @@ from PIL import Image
 from core.pipeline import analyze_text
 from modules.ocr import extract_text_from_image
 from modules.speech import transcribe_audio
+from ui.results import render_analysis_result
 
 
 # ---------------------------------------------------------
@@ -28,27 +28,19 @@ if css_path.exists():
     css = css_path.read_text(encoding="utf-8")
     st.html(f"<style>{css}</style>")
 
+# Sonuç ekranına ait ek stil
+results_css_path = Path(__file__).parent / "assets" / "results.css"
+if results_css_path.exists():
+    st.html(f"<style>{results_css_path.read_text(encoding='utf-8')}</style>")
+
 
 # ---------------------------------------------------------
 # 2. Ortak yardımcı fonksiyonlar
 # ---------------------------------------------------------
 def show_analysis_result(text: str) -> None:
-    """Metni ortak analiz modülüne gönderir."""
+    """Metni ortak analize gönderir ve sonucu aynı panelde gösterir."""
     result = analyze_text(text)
-
-    if result["status"] == "error":
-        st.warning(result["message"])
-        return
-
-    if result["status"] == "model_pending":
-        st.success("Metin ortak analiz sistemine aktarıldı.")
-        st.info(result["message"])
-    else:
-        # BERTurk entegre edildiğinde bu bölüm geliştirilecek.
-        st.success("Analiz tamamlandı.")
-        st.write(result)
-
-    st.caption(f"Analize hazırlanan karakter sayısı: {len(result['text'])}")
+    render_analysis_result(result)
 
 
 def sync_uploaded_file(uploaded_file, prefix: str) -> None:
