@@ -1,0 +1,12 @@
+source_url,scam_type,description,verified,usage_permission,message_status
+https://www.sikayetvar.com/ptt-kargo/ptt-cagri-merkezi-sahte-sms-konusunda-yetersiz-kaldi,kargo_phishing,PTT taklidi ve sahte adres güncelleme bağlantısı,False,False,metin_mevcut
+https://www.sikayetvar.com/kargo-sms-dolandiriciligi/dolandiricilik/sahte-sms,kargo_phishing,Yurtiçi Kargo taklidi ve sahte teslimat bildirimi,False,False,metin_mevcut
+https://www.sikayetvar.com/banka-hesabi-dolandiriciligi?page=90,banka_phishing,Sahte hesap askıya alma bildirimleri,False,False,secim_gerekli
+https://www.sikayetvar.com/dava-icra-sms-dolandiriciligi/sen-hukuk-burosu-taklidiyle-gonderilen-sahte-ceza-sorusturmasi-mesaji,sahte_hukuk,Sahte soruşturma ve hukuk bürosu mesajları,False,False,ilgili_ornekler_mevcut
+https://www.sikayetvar.com/evden-cagri-merkezi-dolandiriciligi/watsons-isimli-sahte-ise-alim-teklifi-kisisel-verileri-tehlikeye-atti,sahte_is,WhatsApp üzerinden sahte işe alım,False,False,metin_arastirilacak
+https://www.sikayetvar.com/kripto-para-yatirim-dolandiriciligi/whatsapp-isletme-hesabinin-borsa-denetleme-kurumu-taklidi-ve-sahte-vergi-talepleri,yatirim_kripto,Sahte yatırım kurumu ve vergi talebi,False,False,metin_arastirilacak
+https://katalog.marmara.edu.tr/veriler/yordambt/cokluortam/2B/64141fea55cbc.pdf,banka_phishing,Gerçek banka taklidi SMS ekran görüntüsü - Marmara Üniversitesi tezi,False,False,
+https://orman.isparta.edu.tr/assets/uploads/sites/2/files/sibemkvkk-22112021.pdf,devlet_phishing,Sahte MEB ve devlet yardımı SMS ekran görüntüleri,False,False,
+https://www.sikayetvar.com/dava-icra-sms-dolandiriciligi/tarafiniza-taninan-sure-dolmustur,sahte_hukuk,Gerçek kullanıcıların bildirdiği şüpheli hukuk SMS'leri,False,False,
+https://pdb.bandirma.edu.tr/Content/Web/Yuklemeler/DosyaYoneticisi/1114/files/Bilgi%20I%CC%87letis%CC%A7im%20ve%20Siber%20Gu%CC%88venlik%20Fark%C4%B1ndal%C4%B1k%20Eg%CC%86itimi.pdf,sosyal_medya_phishing,Ele geçirilmiş hesap üzerinden telefon hattı kampanyası mesajlaşması,False,False,gerceklik_arastirilacak
+https://acikerisim.aku.edu.tr/server/api/core/bitstreams/bb8bb367-1b0a-4000-92e6-83455e314fc8/content,odul_phishing,200 TL kazanç vaadiyle telefon araması isteyen SMS görüntüsü,False,False,gerceklik_arastirilacak
