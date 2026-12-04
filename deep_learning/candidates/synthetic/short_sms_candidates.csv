@@ -1,0 +1,41 @@
+text,label,category,source,is_synthetic
+Kartınızla yapılan 250 TL işlem tamamlandı.,0,banka,manual_synthetic_v2,True
+Kartınız bloke edildi. Açmak için şifrenizi girin: example.com,2,banka,manual_synthetic_v2,True
+Kargonuz bugün dağıtıma çıkarılmıştır.,0,kargo,manual_synthetic_v2,True
+Kargonuz beklemede. Teslimat ücretini ödeyin: example.com,2,kargo,manual_synthetic_v2,True
+e-Devlet şifrenizi kimseyle paylaşmayınız.,0,kamu,manual_synthetic_v2,True
+e-Devlet hesabınız askıda. Bilgilerinizi doğrulayın: example.com,2,kamu,manual_synthetic_v2,True
+Toplantımız yarın saat 14.00'te başlayacaktır.,0,kurumsal,manual_synthetic_v2,True
+Şirket hesabınız kapanacak. Şifrenizi hemen gönderin.,2,kurumsal,manual_synthetic_v2,True
+Abonelik ödemeniz başarıyla alınmıştır.,0,abonelik,manual_synthetic_v2,True
+Aboneliğiniz iptal edilecek. Kart bilgilerinizi girin: example.com,2,abonelik,manual_synthetic_v2,True
+Hesabınıza yeni bir cihazdan giriş yapılmıştır.,0,hesap,manual_synthetic_v2,True
+Hesabınız tehlikede. SMS kodunuzu bize iletin.,2,hesap,manual_synthetic_v2,True
+Sınav sonuçları öğrenci sisteminde yayımlandı.,0,egitim,manual_synthetic_v2,True
+Burs kazandınız! Ön ödeme yaparak ödülünüzü alın.,2,egitim,manual_synthetic_v2,True
+Siparişinizin faturası hesabınızda görüntülenebilir.,0,alisveris,manual_synthetic_v2,True
+Siparişiniz iptal edildi. Kartınızı doğrulayın: example.com,2,alisveris,manual_synthetic_v2,True
+Havale işleminiz başarıyla tamamlanmıştır.,0,banka,manual_synthetic_v2,True
+Hesabınıza 750 TL para yatırılmıştır.,0,banka,manual_synthetic_v2,True
+Hesabınız askıya alındı. Giriş bilgilerinizi hemen gönderin.,2,banka,manual_synthetic_v2,True
+Paketiniz dağıtım merkezine ulaşmıştır.,0,kargo,manual_synthetic_v2,True
+Gönderiniz teslimat için hazırlanıyor.,0,kargo,manual_synthetic_v2,True
+Paketiniz iade edilecek. Önce teslimat bedelini ödeyin.,2,kargo,manual_synthetic_v2,True
+Vergi ödeme tarihiniz yaklaşmaktadır.,0,kamu,manual_synthetic_v2,True
+Başvurunuzun sonucu kurum portalında yayımlandı.,0,kamu,manual_synthetic_v2,True
+Adınıza icra dosyası açıldı. İşlemi durdurmak için ödeme yapın.,2,kamu,manual_synthetic_v2,True
+İş toplantımız cuma günü çevrim içi yapılacaktır.,0,kurumsal,manual_synthetic_v2,True
+Yeni çalışma takvimi kurum portalında yayımlandı.,0,kurumsal,manual_synthetic_v2,True
+Kurumsal hesabınız kapanacak. SMS doğrulama kodunuzu gönderin.,2,kurumsal,manual_synthetic_v2,True
+Paket değişikliğiniz gelecek ay uygulanacaktır.,0,abonelik,manual_synthetic_v2,True
+Aylık kullanım özetiniz hazırdır.,0,abonelik,manual_synthetic_v2,True
+Abonelik borcunuz var. Kart bilgilerinizi mesajla iletin.,2,abonelik,manual_synthetic_v2,True
+Yeni cihaz girişini hesap ayarlarınızdan kontrol edebilirsiniz.,0,hesap,manual_synthetic_v2,True
+Hesap güvenliği ayarlarınız güncellendi.,0,hesap,manual_synthetic_v2,True
+Hesabınızı kurtarmak için tek kullanımlık kodunuzu paylaşın.,2,hesap,manual_synthetic_v2,True
+Ders programınız öğrenci portalında güncellenmiştir.,0,egitim,manual_synthetic_v2,True
+Burs başvuruları gelecek hafta başlayacaktır.,0,egitim,manual_synthetic_v2,True
+Bursunuz onaylandı. Ödeme almak için önce işlem ücreti gönderin.,2,egitim,manual_synthetic_v2,True
+Siparişiniz kargoya teslim edilmiştir.,0,alisveris,manual_synthetic_v2,True
+İade talebiniz inceleme aşamasındadır.,0,alisveris,manual_synthetic_v2,True
+İadenizi almak için kart şifrenizi paylaşın.,2,alisveris,manual_synthetic_v2,True
