@@ -1,0 +1,310 @@
+/* ScamShield TR — Glass Studio */
+:root {
+  --ss-text: #f1f5ff;
+  --ss-muted: #aebbd5;
+  --ss-edge: rgba(180,190,255,.17);
+  --ss-glass: rgba(34,40,73,.56);
+}
+.stApp {
+  color: var(--ss-text) !important;
+  background: radial-gradient(ellipse at 85% 0%, rgba(118,74,230,.19), transparent 45%),
+              radial-gradient(ellipse at 25% 100%, rgba(53,93,207,.12), transparent 50%),
+              #0a0d1c !important;
+}
+[data-testid="stAppViewContainer"], [data-testid="stMain"] {background: transparent !important;}
+[data-testid="stHeader"] {background: rgba(10,13,28,.88) !important; backdrop-filter: blur(16px);}
+.block-container {max-width: 970px !important; padding: 4.25rem 2.5rem 4rem !important;}
+.stApp h1, .stApp h2, .stApp h3, .stApp h4 {color: var(--ss-text) !important; letter-spacing: -.035em;}
+.stApp h1 {font-size: clamp(2rem,4vw,3.2rem); line-height: 1.12; font-weight: 750;}
+[data-testid="stCaptionContainer"] p {color: var(--ss-muted) !important;}
+.stApp a {color: #c4b5fd;}
+.ss-kicker {color: #c4b5fd; font-size: .72rem; font-weight: 750; letter-spacing: .16em; margin: .15rem 0 .4rem;}
+/* Persistent vertical navigation */
+[data-testid="stSidebar"] {background: #101426 !important; border-right: 1px solid var(--ss-edge);}
+[data-testid="stSidebarContent"] {padding-top: 1.3rem;}
+.ss-nav-brand {display:flex; align-items:center; gap:12px; margin: 0 0 2rem; color:var(--ss-text);}
+.ss-logo {display:grid; place-items:center; width:43px; height:43px; border-radius:13px; flex-shrink:0;
+  background:linear-gradient(145deg,#7664f3,#5134b9); color:white; font-weight:800; font-size:1.35rem;
+  box-shadow:0 5px 24px rgba(111,87,242,.27);}
+.ss-nav-brand strong {display:block; font-size:1.12rem; letter-spacing:-.045em;}
+.ss-brand-accent {color:#b6a6ff;}
+.ss-nav-brand small {display:block; color:#98a6c3; font-size:.60rem; letter-spacing:.11em; margin-top:4px;}
+[data-testid="stSidebar"] [role="radiogroup"] {gap:6px;}
+[data-testid="stSidebar"] [role="radiogroup"] label {width:100%; border:1px solid transparent; border-radius:11px;
+  padding:10px 12px; margin:0; cursor:pointer; color:var(--ss-muted); transition:background .15s ease;}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {background:rgba(139,124,255,.10);}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked),
+[data-testid="stSidebar"] [role="radiogroup"] label:has([aria-checked="true"]) {background:rgba(139,124,255,.17); border-color:rgba(167,139,250,.24); color:#eeeaff;}
+/* Workspace, inputs, and real Streamlit widgets */
+[data-testid="stVerticalBlockBorderWrapper"], [data-testid="stExpander"], [data-testid="stFileUploaderDropzone"] {
+  background:var(--ss-glass); border:1px solid var(--ss-edge) !important; border-radius:18px !important;
+  box-shadow:0 12px 38px rgba(0,0,0,.13); backdrop-filter:blur(15px);
+}
+.stTextArea textarea, .stTextInput input, [data-testid="stChatInput"] textarea {color:var(--ss-text) !important; background:#14192d !important;}
+.stTextArea textarea::placeholder, .stTextInput input::placeholder, [data-testid="stChatInput"] textarea::placeholder {color:#a8b3cc !important; opacity:1;}
+.stButton > button, .stDownloadButton > button, .stFormSubmitButton > button {
+  border-radius:12px !important; min-height:44px; font-weight:600; transition:background .16s ease, box-shadow .16s ease;
+}
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"] {
+  color:#fff !important; background:linear-gradient(110deg,#6355db,#8654ce) !important; border:1px solid #9a86ff !important;
+  box-shadow:0 5px 20px rgba(102,78,222,.22);
+}
+.stButton > button[kind="primary"]:hover {background:linear-gradient(110deg,#7868ed,#9768e0) !important;}
+.stButton > button:focus-visible, [data-testid="stSidebar"] label:focus-within {outline:2px solid #d1c4ff; outline-offset:2px;}
+[data-testid="stChatMessage"] {background:rgba(33,39,65,.62) !important; border:1px solid var(--ss-edge); border-radius:18px; padding:14px 16px; margin:4px 0;}
+[data-testid="stChatInput"] {border-radius:16px;}
+[data-testid="stBottomBlockContainer"] {background:#0a0d1c !important;}
+/* Legacy result elements: keep semantic colors, fix dark-mode contrast. */
+.ss-card {background:transparent !important; border:0 !important; box-shadow:none !important; min-height:0 !important; padding:8px !important;}
+.ss-card h3 {color:var(--ss-text) !important;}
+.ss-card p, .ss-hero p {color:var(--ss-muted) !important;}
+.ss-result-pending {background:#182b40 !important; color:#d8eaff !important; border-color:#35536f !important;}
+.ss-result-pending p {color:#c4d9ef !important;}
+.ss-result-banner {border-radius:14px !important; border:1px solid currentColor !important;}
+.ss-result-normal {background:#102e29 !important; color:#86efac !important;}
+.ss-result-spam {background:#352a16 !important; color:#fcd34d !important;}
+.ss-result-phishing {background:#371d2b !important; color:#fda4af !important;}
+.stApp .ss-result-banner h3 {color:inherit !important;}
+.ss-tip {background:rgba(191,144,54,.08) !important; color:#eed5a2 !important; border:1px solid rgba(229,182,94,.23) !important; border-radius:12px; padding:14px 16px; font-size:.85rem;}
+.ss-footer {text-align:left !important; color:#a7b4cf !important; border-top:1px solid var(--ss-edge) !important; padding-top:1rem; margin-top:1.5rem; font-size:.76rem;}
+@media(max-width:768px) {.block-container {padding:3.5rem 1rem 3rem !important;} .ss-nav-brand {margin-bottom:1rem;}}
+@media(prefers-reduced-motion:reduce) {.stApp * {transition:none !important;}}
+
+/* ScamShield UI polish v2 */
+.ss-logo {
+  display: block !important; width: 44px !important; height: 44px !important;
+  object-fit: contain; flex-shrink: 0; background: transparent !important;
+  border-radius: 13px; box-shadow: 0 5px 22px rgba(126,104,245,.25);
+}
+/* Keep navigation controls and the header, hide only developer chrome. */
+[data-testid="stToolbar"], [data-testid="stMainMenu"],
+[data-testid="stDeployButton"], #MainMenu {display: none !important;}
+/* A clearly visible composer, even when not focused. */
+[data-testid="stChatInput"] {
+  background: #252d4a !important;
+  border: 2px solid #9384f5 !important;
+  border-radius: 20px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 0 0 4px rgba(151,130,255,.12), 0 12px 32px rgba(0,0,0,.25) !important;
+}
+[data-testid="stChatInput"]:focus-within {
+  border-color: #d0c4ff !important;
+  box-shadow: 0 0 0 4px rgba(167,139,250,.24), 0 12px 32px rgba(0,0,0,.25) !important;
+}
+[data-testid="stChatInput"] [data-baseweb="textarea"],
+[data-testid="stChatInput"] textarea {
+  background: transparent !important;
+  color: #f8faff !important;
+  font-size: 1.05rem !important;
+  line-height: 1.55 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+[data-testid="stChatInput"] textarea::placeholder {
+  color: #d4d9ef !important; opacity: 1 !important;
+}
+[data-testid="stChatInputSubmitButton"],
+[data-testid="stChatInput"] button[type="submit"] {
+  min-width: 44px !important; min-height: 44px !important;
+  border-radius: 13px !important; border: 1px solid #b9a9ff !important;
+  background: linear-gradient(135deg,#7965e9,#9a65dc) !important;
+  color: white !important;
+}
+[data-testid="stChatInputSubmitButton"]:disabled,
+[data-testid="stChatInput"] button[type="submit"]:disabled {
+  background: #50466f !important; color: #d9d1ef !important;
+  opacity: 1 !important; border-color: #8377ad !important;
+}
+[data-testid="stChatInputSubmitButton"]:focus-visible {
+  outline: 2px solid #e5dcff !important; outline-offset: 3px;
+}
+[data-testid="stBottomBlockContainer"] {padding-bottom: 1rem !important;}
+@media(max-width: 640px) {
+  [data-testid="stChatInput"] {padding: 6px 8px !important; border-radius: 15px !important;}
+}
+
+/* ScamShield compact composer v3 */
+[data-testid="stChatInput"] {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 940px !important;
+  margin-inline: auto !important;
+  padding: 4px 8px !important;
+  border: 1px solid #9384f5 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 0 0 2px rgba(151,130,255,.12) !important;
+}
+[data-testid="stChatInput"]:focus-within {
+  box-shadow: 0 0 0 3px rgba(167,139,250,.22) !important;
+}
+[data-testid="stChatInput"] textarea {
+  font-size: .98rem !important;
+  line-height: 1.4 !important;
+}
+[data-testid="stChatInputSubmitButton"],
+[data-testid="stChatInput"] button[type="submit"] {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  border-radius: 10px !important;
+  padding: 0 !important;
+}
+[data-testid="stChatInputSubmitButton"] svg {width: 19px; height: 19px;}
+[data-testid="stBottomBlockContainer"] {padding-bottom: .6rem !important;}
+/* Chatbot - parlama efektini kaldır */
+
+[data-testid="stChatInput"],
+[data-testid="stChatInput"]:focus-within {
+    box-shadow: none !important;
+    outline: none !important;
+    border: 1px solid #383D5C !important;
+}
+
+[data-testid="stChatInput"] div {
+    box-shadow: none !important;
+}
+
+[data-testid="stChatInput"] textarea {
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+[data-testid="stChatInput"]:focus-within {
+    border-color: #8174B8 !important;
+}
+/* Minimal ChatGPT Style Chat Input */
+
+[data-testid="stChatInput"],
+[data-testid="stChatInput"]:focus-within {
+    background: #1d2236 !important;
+    border: 1px solid #30364a !important;
+    border-radius: 32px !important;
+    box-shadow: none !important;
+    outline: none !important;
+    padding: 6px 12px !important;
+    min-height: 48px !important;
+}
+
+[data-testid="stChatInput"] div {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+[data-testid="stChatInput"] textarea {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    font-size: 15px !important;
+    padding: 10px 8px !important;
+}
+
+[data-testid="stChatInput"] textarea::placeholder {
+    color: #aeb5c9 !important;
+}
+
+[data-testid="stChatInput"] button {
+    background: #8270d8 !important;
+    color: white !important;
+    border-radius: 50% !important;
+    border: none !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+[data-testid="stChatInput"] button:hover {
+    background: #9988e8 !important;
+}
+
+[data-testid="stChatInput"] button:disabled {
+    opacity: 0.5;
+}
+
+[data-testid="stChatInput"] button:focus-visible {
+    outline: 2px solid #c4b5fd !important;
+}
+
+/* Chat scroll area */
+
+.st-key-scamshield_chat_area {
+    background: transparent;
+    border: none;
+}
+
+.st-key-scamshield_chat_area [data-testid="stChatMessage"] {
+    margin-bottom: 8px;
+}
+
+.st-key-scamshield_chat_area * {
+    scrollbar-width: thin;
+    scrollbar-color: #414762 transparent;
+}
+
+
+/* Ses kayit butonlari */
+[data-testid="stAudioInput"] button {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    background: rgba(167, 139, 250, 0.10) !important;
+    border: 1px solid rgba(167, 139, 250, 0.25) !important;
+    color: #c4b5fd !important;
+}
+
+/* Mikrofon ve oynatma ikonlari */
+[data-testid="stAudioInput"] button svg {
+    width: 22px !important;
+    height: 22px !important;
+}
+
+/* Hover efekti */
+[data-testid="stAudioInput"] button:hover {
+    background: rgba(167, 139, 250, 0.22) !important;
+    border-color: #a78bfa !important;
+}
+
+/* Indirme ve silme araclarini gizle */
+[data-testid="stAudioInput"] button:is(
+    [title*="download" i],
+    [title*="delete" i],
+    [title*="clear" i],
+    [aria-label*="download" i],
+    [aria-label*="delete" i],
+    [aria-label*="clear" i],
+    [data-testid*="download" i],
+    [data-testid*="delete" i],
+    [data-testid*="clear" i]
+) {
+    display: none !important;
+}
+
+/* Modern ses giris yontemi secimi */
+.st-key-ss_audio_method_segmented button {
+    padding: 10px 20px !important;
+    border-radius: 10px !important;
+    background: #181c32 !important;
+    border: 1px solid #30354f !important;
+    color: #b6b9cd !important;
+    transition: all 0.2s ease !important;
+}
+
+.st-key-ss_audio_method_segmented button[aria-pressed="true"] {
+    background: rgba(167, 139, 250, 0.20) !important;
+    border-color: #a78bfa !important;
+    color: #e9ddff !important;
+}
+
+.st-key-ss_audio_method_segmented button:hover {
+    border-color: #a78bfa !important;
+    color: #ffffff !important;
+}

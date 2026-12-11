@@ -218,3 +218,53 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# BERTurk model files
+/models/berturk_v3_optimized/
+BERTURK_V3_OPTIMIZED.zip
+
+
+# ==========================================
+# ScamShield TR - Project specific exclusions
+# ==========================================
+
+# Private evaluation data
+/private_tests/
+
+# Raw and candidate datasets
+/deep_learning/data/v4/raw_sources/
+/deep_learning/data/v4/candidates/
+/deep_learning/data/v4/normal_spam_clean.csv
+
+# Model weights and checkpoints
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.onnx
+pytorch_model.bin
+
+# Local UI backups
+/ui_backup/
+
+# Temporary UI development scripts
+/scamshield_ui_about.py
+/scamshield_ui_polish.py
+/scamshield_ui_update.py
+/preview_results.py
+
+# Additional environment and credential files
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+service_account.json
+# Operating system files
+.DS_Store
+Thumbs.db
+# Local backup files
+*.bak
+*.bak.*
+# Local RAG knowledge index
+/knowledge/index_v2/

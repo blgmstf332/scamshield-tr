@@ -1,5 +1,33 @@
-streamlit>=1.40,<2.0
-pytesseract>=0.3.13,<0.4
-Pillow>=10,<13
+
+# ScamShield TR
+# Python 3.11.9
+
+# Web interface
+streamlit==1.66.1
+
+# Image processing and OCR
+Pillow==13.0.0
+pytesseract==0.3.13
+
+# Speech recognition
+faster-whisper==1.2.1
+
+# Deep learning and BERTurk
+torch==2.15.0
+transformers==5.23.0
+safetensors==0.8.0
+
+# Data processing
+numpy==2.4.6
 pandas==2.2.3
-faster-whisper>=1.2,<2.0
+scikit-learn==1.9.1
+
+# RAG and semantic retrieval
+sentence-transformers==6.3.0
+
+# Gemini API
+google-genai==3.8.0
+httpx2==2.16.0
+
+# Google Safe Browsing
+protobuf==7.36.2
