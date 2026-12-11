@@ -1,0 +1,17 @@
+
+[
+    {
+        "name": "Mustafa Kılıç",
+        "role": "Software Development & AI Integration",
+        "description": "Frontend, backend, OCR, Whisper, URL analizi, XAI ve RAG chatbot entegrasyonu.",
+        "github": "https://github.com/blgmstf332",
+        "linkedin": "https://linkedin.com/in/mustafa-kilic1"
+    },
+    {
+        "name": "Halil İbrahim Şahin",
+        "role": "Machine Learning & NLP",
+        "description": "Veri seti hazırlama, BERTurk model eğitimi, doğal dil işleme ve model optimizasyonu.",
+        "github": "https://github.com/halilsahintr",
+        "linkedin": "https://www.linkedin.com/in/halil-ibrahim-şahin-8961722a5/"
+    }
+]

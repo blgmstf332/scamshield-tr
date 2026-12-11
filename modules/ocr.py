@@ -1,6 +1,8 @@
 
 from pathlib import Path
+
 import pytesseract
+from pytesseract import Output
 from PIL import Image, ImageOps, ImageEnhance
 
 
@@ -13,31 +15,58 @@ if TESSERACT_PATH.exists():
     pytesseract.pytesseract.tesseract_cmd = str(TESSERACT_PATH)
 
 
+# Minimum kelime güven skoru
+MIN_CONFIDENCE = 50.0
+
+
 def extract_text_from_image(image: Image.Image) -> str:
     """
     Görselden Türkçe ve İngilizce metin çıkarır.
-
-    Parametre:
-        image: Pillow Image nesnesi
-
-    Döndürür:
-        str: OCR ile çıkarılan metin
+    Düşük güven skoruna sahip kelimeleri filtreler.
     """
 
-    # Görseli RGB formatına çevir
     image = image.convert("RGB")
 
     # Gri tonlama
     gray = ImageOps.grayscale(image)
 
-    # Kontrastı artır
+    # Kontrast artırma
     enhanced = ImageEnhance.Contrast(gray).enhance(1.5)
 
-    # OCR işlemi
-    text = pytesseract.image_to_string(
+    # Kelime bazlı OCR ve güven skorları
+    data = pytesseract.image_to_data(
         enhanced,
         lang="tur+eng",
-        config="--psm 6"
+        config="--psm 11",
+        output_type=Output.DICT
     )
 
-    return text.strip()
+    lines = {}
+
+    for i, raw_text in enumerate(data["text"]):
+
+        text = raw_text.strip()
+
+        if not text:
+            continue
+
+        confidence = float(data["conf"][i])
+
+        if confidence < MIN_CONFIDENCE:
+            continue
+
+        line_key = (
+            data["page_num"][i],
+            data["block_num"][i],
+            data["par_num"][i],
+            data["line_num"][i]
+        )
+
+        lines.setdefault(line_key, []).append(text)
+
+    extracted_text = "\n".join(
+        " ".join(words)
+        for words in lines.values()
+    )
+
+    return extracted_text.strip()
