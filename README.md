@@ -14,7 +14,7 @@ Sistem; doğal dil işleme (NLP), derin öğrenme, optik karakter tanıma (OCR),
 | --- | --- | --- |
 | Metin Analizi | Türkçe mesajları Normal, Spam veya Phishing olarak sınıflandırır. | BERTurk V3 Optimized |
 | Görsel Analizi | Ekran görüntülerinden metin çıkarır; kullanıcı metni düzelttikten sonra analiz edebilir. | Tesseract OCR, Pillow |
-| Ses Analizi | Mikrofon kaydını veya MP3, WAV, M4A dosyasını Türkçe metne dönüştürür; düzenlenebilir metni sınıflandırır. | Faster Whisper Small |
+| Ses Analizi | Mikrofon kaydını veya MP3, WAV, M4A dosyasını Türkçe metne dönüştürür; düzenlenebilir metni sınıflandırır. | Faster Whisper Medium |
 | URL Kontrolü | Bağlantıyı ziyaret etmeden yapısal özelliklerini ve bilinen tehdit eşleşmelerini değerlendirir. | Python, Google Safe Browsing |
 | AI Asistan | Dijital güvenlik sorularına bilgi tabanından yararlanarak yanıt verir ve yakın sohbet bağlamını kullanır. | Gemini API, RAG |
 
@@ -27,7 +27,7 @@ flowchart TD
     UI --> O[Görsel analizi]
     UI --> A[Ses analizi]
     O --> OCR[Tesseract OCR ve metin temizleme]
-    A --> ASR[Faster Whisper Small]
+    A --> ASR[Faster Whisper Medium]
     OCR --> E[Düzenlenebilir metin]
     ASR --> E
     T --> B[BERTurk V3 Optimized]
@@ -187,7 +187,20 @@ AI Asistan için `knowledge/index_v2/embeddings.npy` ve `knowledge/index_v2/meta
 python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2', device='cpu')"
 ```
 
-Faster Whisper Small modeli ilk kullanım sırasında indirilebilir; çevrimdışı kullanım için önceden hazırlanması gerekir.
+Faster Whisper Medium modeli CPU üzerinde INT8 hassasiyeti ve VAD filtresiyle çalışır. İlk kullanımda yaklaşık 1,53 GB model ağırlığı indirilir.
+
+Otomatik indirmede sorun yaşanırsa model dosyaları [Hugging Face](https://huggingface.co/Systran/faster-whisper-medium/tree/main) üzerinden manuel olarak indirilebilir.
+
+Gerekli dosyalar:
+
+- `model.bin`
+- `config.json`
+- `tokenizer.json`
+- `vocabulary.txt`
+
+Dosyalar proje klasörünün yanındaki `whisper-medium-local` klasörüne yerleştirilebilir. Alternatif bir model konumu `SCAMSHIELD_WHISPER_MODEL_PATH` ortam değişkeniyle tanımlanabilir.
+
+Model önceden hazırlandığında ses analizi internet bağlantısı olmadan çalışabilir.
 
 ### 4. API yapılandırması
 
