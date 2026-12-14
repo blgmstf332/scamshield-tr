@@ -1,25 +1,32 @@
 
+import os
+from pathlib import Path
 from functools import lru_cache
+
 from faster_whisper import WhisperModel
 
 
 @lru_cache(maxsize=1)
 def load_whisper_model():
-    """
-    Daha yüksek doğruluk için small modelini yükler.
-    Model yalnızca bir kez yüklenir.
-    """
+
+    local_model = (
+        Path(__file__).resolve().parents[2]
+        / "whisper-medium-local"
+    )
+
+    model_path = os.getenv("SCAMSHIELD_WHISPER_MODEL_PATH")
+
+    if not model_path:
+        model_path = str(local_model) if local_model.is_dir() else "medium"
+
     return WhisperModel(
-        "small",
+        model_path,
         device="cpu",
         compute_type="int8"
     )
 
 
 def transcribe_audio(audio_path: str) -> str:
-    """
-    Türkçe konuşmaları metne dönüştürür.
-    """
 
     model = load_whisper_model()
 
@@ -27,19 +34,18 @@ def transcribe_audio(audio_path: str) -> str:
         audio_path,
         language="tr",
         task="transcribe",
-        beam_size=5,
+        beam_size=8,
         temperature=0.0,
         vad_filter=True,
+        condition_on_previous_text=False,
         initial_prompt=(
-            "Bu konuşma Türkçedir. "
-            "Tebrikler, kazandınız, hesabınız, şifreniz, "
-            "banka, kargo, ödül, doğrulama."
+            "Bu kayıt Türkiye Türkçesiyle yapılmış "
+            "doğal bir konuşmadır."
         )
     )
 
-    text = " ".join(
+    return " ".join(
         segment.text.strip()
         for segment in segments
-    )
-
-    return text.strip()
+        if segment.text.strip()
+    ).strip()
