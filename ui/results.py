@@ -27,6 +27,33 @@ LABEL_CONFIG = {
     },
 }
 
+VERDICT_CONFIG = {
+    "high_risk": {
+        "icon": "🚨",
+        "title": "Yüksek risk: olası dolandırıcılık",
+        "style": "phishing",
+        "background": "#371d2b",
+        "color": "#fda4af",
+    },
+    "phishing": LABEL_CONFIG["phishing"],
+    "uncertain": {
+        "icon": "❔",
+        "title": "Belirsiz: dikkatle kontrol edin",
+        "style": "uncertain",
+        "background": "#1e2747",
+        "color": "#a5b4fc",
+    },
+    "caution": {
+        "icon": "⚠️",
+        "title": "Dikkat: şüpheli işaretler var",
+        "style": "spam",
+        "background": "#352a16",
+        "color": "#fcd34d",
+    },
+    "spam": LABEL_CONFIG["spam"],
+    "normal": LABEL_CONFIG["normal"],
+}
+
 CLASS_NAMES = {
     "normal": "Normal",
     "spam": "Spam / ticari",
@@ -54,8 +81,13 @@ def _plain(text: str) -> str:
     return re.sub(r"([\\`*_{}\[\]()#+\-.!|<>~$:])", r"\\\1", text)
 
 
-def _render_banner(config: dict) -> None:
-    # Banner yalnızca sabit metin içerir; kullanıcı girdisi HTML'e eklenmez.
+def _render_banner(config: dict, kicker: str = "MODEL SINIFLANDIRMASI", detail: str = "") -> None:
+    # Banner yalnızca sabit metin ve sayılar içerir; kullanıcı girdisi
+    # HTML'e eklenmez.
+    detail_html = (
+        f'<div style="font-size: 14px; margin-top: 10px; opacity: 0.9;">{detail}</div>'
+        if detail else ""
+    )
     st.html(f"""
     <div
         class="ss-result-banner ss-result-{config['style']}"
@@ -82,7 +114,7 @@ def _render_banner(config: dict) -> None:
                 opacity: 0.8;
                 margin-bottom: 10px;
             ">
-                MODEL SINIFLANDIRMASI
+                {kicker}
             </div>
 
             <div style="
@@ -91,6 +123,7 @@ def _render_banner(config: dict) -> None:
             ">
                 {config['title']}
             </div>
+            {detail_html}
         </div>
     </div>
     """)
@@ -214,29 +247,50 @@ def render_analysis_result(result: dict) -> None:
         st.warning("Sınıflandırma sonucu belirlenemedi.")
         return
 
-    config = LABEL_CONFIG[label]
+    verdict = result.get("final_verdict")
+    if verdict not in VERDICT_CONFIG:
+        verdict = label  # eski sonuç biçimi
+
+    scores = result.get("class_probabilities") or {}
+    model_score = scores.get(label)
+    model_line = f"Model sınıflandırması: {CLASS_NAMES.get(label, label)}"
+    if isinstance(model_score, (int, float)):
+        model_line += f" (skor %{float(model_score) * 100:.1f}, kalibre değil)"
 
     with st.container(border=True):
 
         st.subheader("📋 Analiz Sonucu")
 
-        _render_banner(config)
+        _render_banner(
+            VERDICT_CONFIG[verdict],
+            kicker="GENEL DEĞERLENDİRME",
+            detail=model_line,
+        )
 
-        if result.get("model_signal_conflict"):
+        if verdict == "high_risk":
             st.error(
-                "**Dikkat:** Model bu mesajı "
-                f"“{CLASS_NAMES.get(label, label)}” olarak sınıflandırdı, "
-                "ancak mesajda dolandırıcılıkta sık görülen yüksek riskli "
-                "talepler var. Mesajdaki isteği yerine getirmeden önce "
-                "kurumun resmî kanalından doğrulayın."
+                "**Neden yüksek risk?** Mesajda dolandırıcılıkta sık görülen "
+                "bir talep var (aşağıdaki işaretlere bakın). "
+                + (
+                    "Model metni tek başına "
+                    f"“{CLASS_NAMES.get(label, label)}” olarak sınıflandırdı; "
+                    "genel değerlendirme bu talep nedeniyle yükseltildi. "
+                    if label != "phishing" else ""
+                )
+                + "İsteği yerine getirmeden önce kurumun resmî kanalından doğrulayın."
             )
-
-        if result.get("is_uncertain"):
+        elif verdict == "uncertain":
             reason = result.get("uncertainty_reason") or ""
             st.warning(
-                "**Model kararsız.** "
+                "**Neden belirsiz?** "
                 f"{reason} Sonucu kesin kabul etmeyin; mesajı "
                 "dikkatle inceleyin."
+            )
+        elif verdict == "caution":
+            st.warning(
+                "**Neden dikkat?** Model mesajı "
+                f"“{CLASS_NAMES.get(label, label)}” olarak sınıflandırdı, "
+                "ancak mesajda şüpheli işaretler var."
             )
 
         if signals.get("is_promotional"):

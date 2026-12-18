@@ -62,6 +62,34 @@ def _uncertainty(scores: dict[str, float]) -> tuple[bool, str | None]:
     return False, None
 
 
+FINAL_VERDICTS = ("high_risk", "phishing", "uncertain", "caution", "spam", "normal")
+
+
+def _final_verdict(
+    label: str,
+    signal_risk: str | None,
+    is_uncertain: bool,
+) -> str:
+    """Kullanıcıya gösterilecek genel değerlendirme.
+
+    Model etiketi (`label`) DEĞİŞTİRİLMEZ ve ayrıca raporlanır. Bu alan,
+    model ile davranış sinyallerini birlikte özetleyen ekran sonucudur.
+    Öncelik: yüksek riskli talep > model phishing > belirsiz > orta sinyal
+    > spam > normal.
+    """
+    if signal_risk == "high":
+        return "high_risk"
+    if label == "phishing":
+        return "phishing"
+    if is_uncertain:
+        return "uncertain"
+    if signal_risk == "medium":
+        return "caution"
+    if label == "spam":
+        return "spam"
+    return "normal"
+
+
 def _error(
     message: str,
     signals: dict[str, Any] | None = None,
@@ -228,6 +256,11 @@ def analyze_text(
         "is_uncertain": is_uncertain,
         "uncertainty_reason": uncertainty_reason,
         "model_signal_conflict": model_signal_conflict,
+        "final_verdict": _final_verdict(
+            prediction["label"],
+            signals.get("risk_level"),
+            is_uncertain,
+        ),
         "red_flags": _red_flags(signals),
         "signals": signals,
         "channel": channel,

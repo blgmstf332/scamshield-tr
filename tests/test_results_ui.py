@@ -44,6 +44,10 @@ cases = {{
     "link": ("Paketiniz için tıklayın https://bit.ly/3abc <b>x</b>", fixed("phishing", 0.1, 0.1, 0.8)),
     "missing": ("Kodu bana söyleyin lütfen", missing),
     "clean": ("Yarın toplantı 14.00'te.", fixed("normal", 0.95, 0.03, 0.02)),
+    "iban": ("Şu ibana 100 tl gönder yoksa ceza alırsın", fixed("normal", 0.999, 0.0, 0.001)),
+    "fast": ("Degerli musterimiz, OZ**** DE**** tarafindan gonderilen 7.475,00 TL tutarindaki "
+             "FAST para transferi hesabiniza gecmistir. Odeabank Iletisim Merkezi'ni "
+             "arayabilirsiniz. BOO2", fixed("spam", 0.006, 0.994, 0.0)),
 }}
 text, predictor = cases[case]
 render_analysis_result(analyze_text(text, predictor))
@@ -57,6 +61,10 @@ def run(case):
     return at
 
 
+def banner(at):
+    return " ".join(str(getattr(e, "proto", e)) for e in at.get("html"))
+
+
 def texts(elements):
     return " ".join(str(e.value) for e in elements)
 
@@ -67,13 +75,16 @@ class ResultsUiTests(unittest.TestCase):
     def test_p5_celiski_uyarisi(self):
         at = run("p5")
         self.assertFalse(at.exception)
-        self.assertIn("yüksek riskli", texts(at.error))
+        self.assertIn("Neden yüksek risk", texts(at.error))
+        self.assertIn("Yüksek risk: olası dolandırıcılık", banner(at))
+        self.assertIn("Model sınıflandırması: Normal", banner(at))
         self.assertIn("Uzaktan erişim", " ".join(m.value for m in at.markdown))
 
     def test_belirsiz(self):
         at = run("uncertain")
         self.assertFalse(at.exception)
-        self.assertIn("Model kararsız", texts(at.warning))
+        self.assertIn("Neden belirsiz", texts(at.warning))
+        self.assertIn("Belirsiz", banner(at))
 
     def test_promosyon_iys(self):
         at = run("promo")
@@ -94,11 +105,26 @@ class ResultsUiTests(unittest.TestCase):
         self.assertIn("Model dosyaları bulunamadı", texts(at.error))
         self.assertIn("kural tabanlı", texts(at.info))
 
+    def test_iban_genel_sonuc_yuksek_risk(self):
+        at = run("iban")
+        self.assertFalse(at.exception)
+        self.assertIn("Yüksek risk: olası dolandırıcılık", banner(at))
+        self.assertNotIn("Normal mesaj", banner(at))
+
+    def test_banka_bildirimi_belirsiz(self):
+        at = run("fast")
+        self.assertFalse(at.exception)
+        self.assertIn("Belirsiz", banner(at))
+        self.assertNotIn("Spam / ticari mesaj", banner(at))
+        self.assertIn("işlem bildirimi", texts(at.warning))
+        self.assertNotIn("İYS", texts(at.info))
+
     def test_temiz(self):
         at = run("clean")
         self.assertFalse(at.exception)
         self.assertEqual(len(at.error), 0)
         self.assertEqual(len(at.warning), 0)
+        self.assertIn("Normal mesaj", banner(at))
 
 
 if __name__ == "__main__":

@@ -182,6 +182,7 @@ class SignalIntegrationTests(unittest.TestCase):
         self.assertTrue(result["is_uncertain"])
         self.assertIn("işlem bildirimi", result["uncertainty_reason"])
         self.assertFalse(result["signals"]["is_promotional"])
+        self.assertEqual(result["final_verdict"], "uncertain")
 
     def test_ibana_gonder_celiski(self):
         result = analyze_text(
@@ -189,6 +190,20 @@ class SignalIntegrationTests(unittest.TestCase):
             _fixed("normal", 0.999, 0.0, 0.001),
         )
         self.assertTrue(result["model_signal_conflict"])
+        self.assertEqual(result["final_verdict"], "high_risk")
+        self.assertEqual(result["label"], "normal")
+
+    def test_final_verdict_sirasi(self):
+        cases = [
+            ("Merhaba", _fixed("normal", 0.95, 0.03, 0.02), "normal"),
+            ("Yeni sezonda %30 indirim!", _fixed("spam", 0.05, 0.9, 0.05), "spam"),
+            ("Merhaba", _fixed("phishing", 0.05, 0.05, 0.9), "phishing"),
+            ("Merhaba", _fixed("normal", 0.45, 0.35, 0.20), "uncertain"),
+            ("Kargonuz teslim edilemedi, hemen bakın www.ornek.com", _fixed("normal", 0.9, 0.05, 0.05), "caution"),
+        ]
+        for text, predictor, expected in cases:
+            with self.subTest(text=text, expected=expected):
+                self.assertEqual(analyze_text(text, predictor)["final_verdict"], expected)
 
 
 if __name__ == "__main__":
