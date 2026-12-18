@@ -271,3 +271,7 @@ Thumbs.db
 
 # Smoke test outputs
 reports/
+
+# V4-lite veri ve değerlendirme dosyaları (lisans: kaynaklara bakın; yeniden dağıtılmaz)
+/data/v4lite/
+/models/berturk_v4lite*/
