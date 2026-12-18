@@ -103,3 +103,16 @@ def file_sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def encode_head_tail(tok, texts, max_length: int, head_ratio: float = 0.67):
+    """Uzun metinde baştan ve sondan token alır (e-postalarda imza/CTA sonda olabilir)."""
+    ids_list = []
+    budget = max_length - 2
+    for t in texts:
+        ids = tok(t, add_special_tokens=False)["input_ids"]
+        if len(ids) > budget:
+            head = int(budget * head_ratio)
+            ids = ids[:head] + ids[-(budget - head):]
+        ids_list.append([tok.cls_token_id] + ids + [tok.sep_token_id])
+    return ids_list

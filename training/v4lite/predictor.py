@@ -11,7 +11,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from training.v4lite.common import CLASSES, normalize_v4
+from training.v4lite.common import CLASSES, encode_head_tail, normalize_v4
 
 
 @lru_cache(maxsize=2)
@@ -42,9 +42,9 @@ def make_predictor(model_dir: str, temperature: float | None = None):
         norm = normalize_v4(text)
         if not norm:
             raise ValueError("Metin boş olamaz.")
-        inputs = tok(norm, return_tensors="pt", truncation=True, max_length=max_len).to(device)
+        ids = torch.tensor([encode_head_tail(tok, [norm], max_len)[0]], device=device)
         with torch.inference_mode():
-            logits = model(**inputs).logits.float()[0] / t
+            logits = model(input_ids=ids, attention_mask=torch.ones_like(ids)).logits.float()[0] / t
             probs = torch.softmax(logits, -1).tolist()
         scores = dict(zip(CLASSES, probs))
         label = max(scores, key=scores.get)

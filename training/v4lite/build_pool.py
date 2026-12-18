@@ -261,6 +261,23 @@ def load_local(path: Path, protect_out: list) -> list[dict]:
     return rows
 
 
+def load_targeted(path: Path) -> list[dict]:
+    """Hedefli karşıt-çiftler (sentetik). Yalnız review_status=approved satırlar alınır."""
+    df = _read_csv(path)
+    approved = df[df["review_status"].str.strip().str.lower() == "approved"]
+    print(f"Hedefli çiftler: {len(approved)}/{len(df)} satır onaylı ({path.name})")
+    rows = []
+    for _, r in approved.iterrows():
+        row = _row(r["text"], map_label(r["label"]), source="TARGETED_PAIRS", origin="SYNTHETIC_TR",
+                   license_="project_internal", channel=r.get("channel", ""), scam_type=r.get("tactic", ""),
+                   confidence="HIGH", status="synthetic_human_approved",
+                   notes=f"pair_id={r['pair_id']};category={r.get('category', '')}")
+        row["PAIR_ID"] = r["pair_id"]
+        row["IS_HARD_NEGATIVE"] = int(map_label(r["label"]) == "normal")
+        rows.append(row)
+    return rows
+
+
 def load_bulwark() -> pd.DataFrame:
     base = RAW_DIR / "bulwark"
     frames = []
@@ -345,6 +362,8 @@ def build(args) -> dict:
     local_protect: list = []
     for p in args.local:
         rows += load_local(Path(p), local_protect)
+    for p in args.targeted:
+        rows += load_targeted(Path(p))
     if not rows:
         raise SystemExit("Hiç kayıt yok. Önce fetch_open_data çalıştırın veya --local verin.")
     df = pd.DataFrame(rows)
@@ -418,6 +437,11 @@ def build(args) -> dict:
     uf = UnionFind(len(df))
     for i, j in near_dup_pairs(X, threshold=args.near_dup):
         uf.union(i, j)
+    if "PAIR_ID" in df:  # bir çiftin iki yarısı hep aynı grupta (aynı split) kalır
+        first = {}
+        for i, pid in enumerate(df["PAIR_ID"]):
+            if isinstance(pid, str) and pid:
+                uf.union(first.setdefault(pid, i), i)
     roots = [uf.find(i) for i in range(len(df))]
     df["TEMPLATE_GROUP"] = [f"TG{r:06d}" for r in roots]
     grp_labels = df.groupby("TEMPLATE_GROUP")["LABEL_STR"].nunique()
@@ -465,6 +489,9 @@ def build(args) -> dict:
         raise SystemExit(f"Split kurulamadı (sınıf başına yeterli şablon grubu yok): {exc}\n"
                          f"Gruplar: {rest.groupby('LABEL_STR')['TEMPLATE_GROUP'].nunique().to_dict()}")
     df.loc[rest.index[val_idx], "SPLIT"] = "val_id"
+    # hedefli çiftlerin bulunduğu şablon grupları bütünüyle train'e alınır
+    targeted_groups = set(df.loc[df["SOURCE_NAME"] == "TARGETED_PAIRS", "TEMPLATE_GROUP"])
+    df.loc[df["TEMPLATE_GROUP"].isin(targeted_groups) & (df["SPLIT"] == "val_id"), "SPLIT"] = "train"
     # sentetik/çeviri kayıtlar validation'a girmez (grubu bölmemek için atılır)
     syn_val = df["SPLIT"].str.startswith("val") & df["DATA_ORIGIN"].isin(["SYNTHETIC_TR", "TRANSLATED_TR"])
     report["synthetic_dropped_from_val"] = int(syn_val.sum())
@@ -475,7 +502,7 @@ def build(args) -> dict:
         frame = frame.copy()
         frame["LABEL"] = frame["LABEL_STR"].map(CLASS_TO_ID)
         frame["LABEL_NAME"] = frame["LABEL_STR"].map(NEW_TAXONOMY)
-        frame["IS_HARD_NEGATIVE"] = frame.get("IS_HARD_NEGATIVE", 0)
+        frame["IS_HARD_NEGATIVE"] = frame.get("IS_HARD_NEGATIVE", pd.Series(0, index=frame.index)).fillna(0).astype(int)
         frame["IS_SHORT_PHISHING"] = ((frame["LABEL_STR"] == "phishing")
                                       & (frame["CHAR_COUNT"] <= 100)).astype(int)
         frame["ID"] = ["V4L_" + h[:12] for h in frame["NORM_HASH"]]
@@ -580,6 +607,8 @@ def parse_args(argv=None):
     p.add_argument("--local", action="append", default=[], help="yerel havuz CSV'si (tekrarlanabilir)")
     p.add_argument("--protect", action="append", default=[],
                    help="eğitime girmemesi gereken ek değerlendirme CSV'si (ör. FINAL_CHALLENGE_V1.csv)")
+    p.add_argument("--targeted", action="append", default=[],
+                   help="hedefli karşıt-çift CSV'si; yalnız review_status=approved satırlar alınır")
     p.add_argument("--ood-source", action="append", default=[],
                    help="tamamen OOD validation'a ayrılacak kaynak adı (SOURCE_NAME)")
     p.add_argument("--out", default=str(DATA_DIR))
