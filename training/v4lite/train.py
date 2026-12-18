@@ -117,7 +117,8 @@ def main(argv=None) -> int:
     ap.add_argument("--weight-decay", type=float, default=0.01)
     ap.add_argument("--label-smoothing", type=float, default=0.05)
     ap.add_argument("--class-weight", choices=["sqrt_inv", "none"], default="sqrt_inv")
-    ap.add_argument("--select-on", choices=["auto", "val_ood", "val_id"], default="auto")
+    ap.add_argument("--select-on", choices=["auto", "val_ood", "val_id"], default="auto",
+                    help="auto: val_id ve val_ood macro-F1 ortalaması (val_ood'da spam yok)")
     args = ap.parse_args(argv)
 
     set_seed(args.seed)
@@ -132,11 +133,12 @@ def main(argv=None) -> int:
         raise SystemExit(f"{data_dir / 'train.csv'} yok. Önce build_pool çalıştırın.")
     val_id, val_ood = load_split(data_dir / "val_id.csv"), load_split(data_dir / "val_ood.csv")
     bw_dev = load_bulwark_dev(data_dir)
+    has_ood = val_ood is not None and val_ood["LABEL_STR"].nunique() >= 2
     select_name = (args.select_on if args.select_on != "auto"
-                   else ("val_ood" if val_ood is not None and val_ood["LABEL_STR"].nunique() >= 2 else "val_id"))
-    select_df = {"val_ood": val_ood, "val_id": val_id}[select_name]
-    if select_df is None:
-        raise SystemExit(f"Model seçimi için {select_name} yok.")
+                   else ("mean_val_id_val_ood" if has_ood and val_id is not None else "val_id"))
+    needed = {"val_ood": [val_ood], "val_id": [val_id], "mean_val_id_val_ood": [val_id, val_ood]}[select_name]
+    if any(d is None for d in needed):
+        raise SystemExit(f"Model seçimi için {select_name} verisi yok.")
     print(f"train={len(train)} val_id={0 if val_id is None else len(val_id)} "
           f"val_ood={0 if val_ood is None else len(val_ood)} bulwark_dev={0 if bw_dev is None else len(bw_dev)} "
           f"| model seçimi: {select_name}")
@@ -192,7 +194,9 @@ def main(argv=None) -> int:
                 record[name] = {"macro_f1": m["macro_f1"],
                                 "recall": {c: m["per_class"][c]["recall"] for c in CLASSES}}
         history.append(record)
-        score = record[select_name]["macro_f1"]
+        score = (np.mean([record["val_id"]["macro_f1"], record["val_ood"]["macro_f1"]])
+                 if select_name == "mean_val_id_val_ood" else record[select_name]["macro_f1"])
+        record["selection_score"] = float(score)
         print(json.dumps(record, ensure_ascii=False))
         if score > best:
             best = score
