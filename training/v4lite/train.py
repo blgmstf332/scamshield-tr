@@ -13,6 +13,10 @@ Ayarlar handoff 4.4'teki aralıklardan başlangıç değerleridir, sonuç değil
 lr 2e-5, 4 epoch, warmup %10, weight decay 0.01, label smoothing 0.05,
 max_length 128 (uzun metinde baş + son), karekök ters frekans sınıf ağırlığı.
 
+Sıcak başlangıç (V3 ağırlıklarından devam):
+    --base-model /content/drive/MyDrive/berturk_v3_optimized --lr 1e-5 --epochs 1
+V3 klasörü normal/spam/phishing sırasıyla 3 sınıflı olduğundan doğrudan yüklenir.
+
 Model seçimi: her epoch sonunda val_ood (varsa) macro-F1; yoksa val_id.
 Bulwark dev de raporlanır ama model SEÇİMİNDE kullanılmaz (kalibrasyonda kullanılır).
 Bulwark test bu betikte hiç açılmaz.
@@ -147,6 +151,13 @@ def main(argv=None) -> int:
     model = AutoModelForSequenceClassification.from_pretrained(
         args.base_model, num_labels=len(CLASSES),
         id2label=dict(enumerate(CLASSES)), label2id=CLASS_TO_ID).to(device)
+    if Path(args.base_model).is_dir():
+        base_labels = {int(k): str(v).lower() for k, v in
+                       json.loads((Path(args.base_model) / "config.json").read_text(encoding="utf-8"))
+                       .get("id2label", {}).items()}
+        if base_labels and base_labels != dict(enumerate(CLASSES)):
+            raise SystemExit(f"Başlangıç modelinin sınıf sırası farklı: {base_labels}")
+        print(f"Sıcak başlangıç: {args.base_model}")
 
     y_train = train["LABEL_STR"].map(CLASS_TO_ID).tolist()
     counts = np.bincount(y_train, minlength=len(CLASSES)).astype(float)

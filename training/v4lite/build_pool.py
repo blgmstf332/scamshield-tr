@@ -182,6 +182,8 @@ def load_uci() -> list[dict]:
 def load_olta(limit: int, seed: int) -> list[dict]:
     base = RAW_DIR / "olta_tr"
     rows = []
+    if limit <= 0:  # --olta-limit 0: OLTA-TR hiç kullanılmaz
+        return rows
     for fname, label in (("legitimate.csv", "normal"), ("phishing.csv", "phishing")):
         path = base / fname
         if not path.exists():
@@ -617,7 +619,7 @@ def parse_args(argv=None):
     p.add_argument("--max-source-share", type=float, default=0.40)
     p.add_argument("--max-synthetic-share", type=float, default=0.25)
     p.add_argument("--max-masks", type=int, default=2, help="bu kadar [MASK] varsa inceleme kuyruğuna")
-    p.add_argument("--olta-limit", type=int, default=1500)
+    p.add_argument("--olta-limit", type=int, default=1500, help="0 = OLTA-TR kullanma")
     p.add_argument("--folds", type=int, default=5)
     p.add_argument("--bulwark-split", choices=["resplit", "original"], default="resplit",
                    help="resplit: göndericiye göre gruplu, sınıf dengeli 50/50 dev/test (varsayılan)")
