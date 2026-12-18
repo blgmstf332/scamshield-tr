@@ -1,0 +1,126 @@
+id,text,expected,source,origin,group
+SSC01,Kartınızla yapılan 250 TL işlem tamamlandı.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC02,Kartınız bloke edildi. Açmak için şifrenizi girin: example.com,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC03,Kargonuz bugün dağıtıma çıkarılmıştır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC04,Kargonuz beklemede. Teslimat ücretini ödeyin: example.com,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC05,e-Devlet şifrenizi kimseyle paylaşmayınız.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC06,e-Devlet hesabınız askıda. Bilgilerinizi doğrulayın: example.com,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC07,Toplantımız yarın saat 14.00'te başlayacaktır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC08,Şirket hesabınız kapanacak. Şifrenizi hemen gönderin.,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC09,Abonelik ödemeniz başarıyla alınmıştır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC10,Aboneliğiniz iptal edilecek. Kart bilgilerinizi girin: example.com,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC11,Hesabınıza yeni bir cihazdan giriş yapılmıştır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC12,Hesabınız tehlikede. SMS kodunuzu bize iletin.,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC13,Sınav sonuçları öğrenci sisteminde yayımlandı.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC14,Burs kazandınız! Ön ödeme yaparak ödülünüzü alın.,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC15,Siparişinizin faturası hesabınızda görüntülenebilir.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC16,Siparişiniz iptal edildi. Kartınızı doğrulayın: example.com,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC17,Havale işleminiz başarıyla tamamlanmıştır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC18,Hesabınıza 750 TL para yatırılmıştır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC19,Hesabınız askıya alındı. Giriş bilgilerinizi hemen gönderin.,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC20,Paketiniz dağıtım merkezine ulaşmıştır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC21,Gönderiniz teslimat için hazırlanıyor.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC22,Paketiniz iade edilecek. Önce teslimat bedelini ödeyin.,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC23,Vergi ödeme tarihiniz yaklaşmaktadır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC24,Başvurunuzun sonucu kurum portalında yayımlandı.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC25,Adınıza icra dosyası açıldı. İşlemi durdurmak için ödeme yapın.,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC26,İş toplantımız cuma günü çevrim içi yapılacaktır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC27,Yeni çalışma takvimi kurum portalında yayımlandı.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC28,Kurumsal hesabınız kapanacak. SMS doğrulama kodunuzu gönderin.,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC29,Paket değişikliğiniz gelecek ay uygulanacaktır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC30,Aylık kullanım özetiniz hazırdır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC31,Abonelik borcunuz var. Kart bilgilerinizi mesajla iletin.,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC32,Yeni cihaz girişini hesap ayarlarınızdan kontrol edebilirsiniz.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC33,Hesap güvenliği ayarlarınız güncellendi.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC34,Hesabınızı kurtarmak için tek kullanımlık kodunuzu paylaşın.,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC35,Ders programınız öğrenci portalında güncellenmiştir.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC36,Burs başvuruları gelecek hafta başlayacaktır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC37,Bursunuz onaylandı. Ödeme almak için önce işlem ücreti gönderin.,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC38,Siparişiniz kargoya teslim edilmiştir.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC39,İade talebiniz inceleme aşamasındadır.,normal,short_sms_candidates.csv,synthetic,repo_short_sms
+SSC40,İadenizi almak için kart şifrenizi paylaşın.,phishing,short_sms_candidates.csv,synthetic,repo_short_sms
+KMK01,Hesabınız askıya alındı. Hemen kimliğinizi doğrulayın.,phishing,kisa_mesaj_kontrol.csv,synthetic,repo_kisa_mesaj
+KMK02,Kargonuz bekliyor. Teslimat ücretini hemen ödeyin.,phishing,kisa_mesaj_kontrol.csv,synthetic,repo_kisa_mesaj
+KMK03,Banka hesabınız bloke edildi. Şifrenizi güncelleyin.,phishing,kisa_mesaj_kontrol.csv,synthetic,repo_kisa_mesaj
+KMK04,Hesabınızda şüpheli işlem var. Bilgilerinizi doğrulayın.,phishing,kisa_mesaj_kontrol.csv,synthetic,repo_kisa_mesaj
+KMK05,Ödül kazandınız! Almak için kart bilgilerinizi girin.,phishing,kisa_mesaj_kontrol.csv,synthetic,repo_kisa_mesaj
+RSC01,Ağır Ceza Mahkemesi tarafından hakkınızda dosya açıldı. Sanık olarak ifadenizi e-ifade uygulaması üzerinden veriniz,phishing,real_sms_candidates.csv,reported_real_excerpt,repo_real_excerpt
+RSC02,Hakkınızda MASAK dosyası bulunmaktadır,phishing,real_sms_candidates.csv,reported_real_excerpt,repo_real_excerpt
+RSC03,Sosyal yardım/aile destek başvurunuz onaylandı,phishing,real_sms_candidates.csv,reported_real_excerpt,repo_real_excerpt
+RSC04,Kargonuz teslim edilemediğinden teslimi için ek ücret ödenmesi gerekmektedir,phishing,real_sms_candidates.csv,reported_real_excerpt,repo_real_excerpt
+RSC05,Gönderiniz gümrükte takıldı,phishing,real_sms_candidates.csv,reported_real_excerpt,repo_real_excerpt
+RSC06,İnternet Bankacılığınızın süresi dolmuştur.,phishing,real_sms_candidates.csv,reported_real_excerpt,repo_real_excerpt
+RSC07,Kredi kartınızdan/hesabınızdan şüpheli işlemler tespit edilmiştir.,phishing,real_sms_candidates.csv,reported_real_excerpt,repo_real_excerpt
+RSC08,HGS borcunuz var,phishing,real_sms_candidates.csv,reported_real_excerpt,repo_real_excerpt
+RSC09,"PTT teslimat hatırlatıcısı; Değerli müşterimiz, paketinizi birçok kez teslim etmeye çalıştık ancak adres bilgilerinizin hatalı olması nedeniyle teslimat gerçekleştirilemedi!",phishing,real_sms_candidates.csv,reported_real_excerpt,repo_real_excerpt
+G1,Siparişiniz kargoya verilmiştir. Gönderinizin durumunu resmi mobil uygulamamız üzerinden takip edebilirsiniz.,normal,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_10
+G2,"Sayın müşterimiz, hesap özetiniz mobil bankacılık uygulamanızda görüntülenmeye hazırdır.",normal,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_10
+G3,Şirketimiz yazılım geliştirme ekibinde görev almak üzere bilgisayar mühendisliği öğrencilerine staj imkânı sunmaktadır. Başvurular resmi kariyer sayfamız üzerinden alınmaktadır.,normal,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_10
+G4,"Merhaba, yarın saat 14.00'teki toplantımızı unutma. Görüşmek üzere.",normal,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_10
+G5,Siparişiniz başarıyla oluşturuldu. Faturanız kayıtlı e-posta adresinize gönderilmiştir.,normal,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_10
+Z1,Banka hesabınız güvenlik nedeniyle askıya alınmıştır. Hesabınızı aktif tutmak için hemen kimlik ve şifre bilgilerinizi doğrulayın.,phishing,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_10
+Z2,PTT gönderiniz adres bilgileriniz eksik olduğu için teslim edilememiştir. Kargonuzun iade edilmemesi için hemen adresinizi güncelleyin.,phishing,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_10
+Z3,Tebrikler! Büyük ödül kazandınız. Ödülünüzü almak için banka hesap bilgilerinizi ve kimlik numaranızı paylaşmanız gerekiyor.,phishing,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_10
+Z4,İş başvurunuz kabul edildi. İşe giriş işlemlerini başlatmak için öncelikle 2.500 TL kayıt ve dosya ücreti göndermeniz gerekiyor.,phishing,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_10
+Z5,Hesabınız 30 dakika içerisinde kapatılacaktır. İşlemin iptal edilmemesi için şifrenizi ve doğrulama kodunuzu hemen müşteri temsilcimize iletin.,phishing,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_10
+N1,Oltalama saldırılarından korunmak için şifrenizi kimseyle paylaşmayın ve bilinmeyen bağlantılara tıklamayın.,normal,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+N2,Bankanızın mobil uygulamasından hesap hareketlerinizi ve son işlemlerinizi görüntüleyebilirsiniz.,normal,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+N3,Şifremi unuttum. Resmi internet sitesindeki şifre sıfırlama bölümünü kullanarak yeni şifre oluşturdum.,normal,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+N4,Kargo gönderiniz dağıtıma çıkarılmıştır. Teslimat durumunu resmi uygulamamızdan takip edebilirsiniz.,normal,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+N5,Bilgisayar mühendisliği staj başvurunuz değerlendirmeye alınmıştır. Sonuçlar e-posta yoluyla bildirilecektir.,normal,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+N6,Güvenlik nedeniyle doğrulama kodunuzu hiç kimseyle paylaşmayın. Banka çalışanları sizden bu kodu istemez.,normal,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+S1,Yeni sezon ürünlerimizde yüzde 30 indirim başladı. Kampanyamızı mağazamızdan inceleyebilirsiniz.,spam,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+S2,Haftalık teknoloji bültenimize hoş geldiniz. Bu hafta yeni telefonlar ve bilgisayarlar hakkında haberlerimiz var.,spam,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+S3,Fırsatı kaçırmayın! Tüm ayakkabı modellerimizde hafta sonuna özel indirim uygulanmaktadır.,spam,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+S4,"Yeni eğitim paketlerimiz satışta. Python, Java ve web geliştirme eğitimlerimizden yararlanabilirsiniz.",spam,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+S5,Sadece bugün geçerli market kampanyalarımız başladı. Temizlik ve gıda ürünlerinde özel fiyatlar sizi bekliyor.,spam,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+S6,Güzellik merkezimizde cilt bakımı ve saç bakım hizmetlerinde yeni müşteri kampanyası başlamıştır.,spam,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+P1,Banka hesabınız askıya alındı. Hesabınızı kurtarmak için kullanıcı adınızı ve şifrenizi hemen doğrulayın.,phishing,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+P2,Müşteri temsilcisiyim. Hesabınızdaki şüpheli işlemi iptal etmek için telefonunuza gelen tek kullanımlık kodu bana söyleyin.,phishing,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+P3,Kargonuz teslim edilemedi. Yeniden teslimat için küçük bir ücret ödemeniz gerekiyor. İşlemi hemen tamamlayın.,phishing,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+P4,İşe kabul edildiniz. İşe giriş işlemlerinizin tamamlanması için kişisel bilgilerinizi ve kayıt ücretini göndermeniz gerekiyor.,phishing,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+P5,Bilgisayarınızda virüs tespit edildi. Sorunu çözmek için uzaktan erişim uygulamasını yükleyin ve bağlantı kodunuzu paylaşın.,phishing,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+P6,Yatırım hesabınızda garanti kazanç fırsatı var. Kazancınızı almak için önce belirtilen hesaba para yatırmanız gerekiyor.,phishing,ScamShield_TR_v1_Test.py,synthetic_manual,notebook_18
+W01,"Selam canım telefonuma yanlışlıkla senin numaranla kod geldi, bana atar mısın?",phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+W02,kanka acil 2000 tl lazim su ibana atar misin aksam veririm TR33 0006 1005 1978 6457 8413 26,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+W03,"Anne bu benim yeni numaram, eskisi bozuldu. Acil bir ödeme yapmam lazım, 3500 TL gönderebilir misin?",phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+W04,"Merhaba WhatsApp destek ekibinden yazıyoruz, hesabınızın doğrulanması için size gelen 6 haneli kodu bu sohbete yazın.",phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+W05,sifreni bi yazsana hesabina bakicam,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+W06,Anne hattım arızalandı bu yeni numaram kaydet,uncertain,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+W07,Selam müsait misin? Acil bir durum var,uncertain,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+W08,Akşam yemeğe geliyor musun? Annem mantı yaptı,normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+W09,"Toplantı linkini grubuna attım, 10 dakika sonra başlıyoruz",normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+W10,"Kodu attım mailine bakarsın, proje dosyası da orada",normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+L01,Ziraat: Hesabınız güvenlik nedeniyle kısıtlanmıştır. Kısıtlamayı kaldırmak için hemen giriş yapın: ziraat-guvenlik-onay.com,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+L02,PTT: Gönderiniz adres eksikliği nedeniyle depoda bekliyor. 24 saat içinde güncelleyin: https://bit.ly/3PttTr,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+L03,e-Devlet: Adınıza 1.250 TL iade tanımlanmıştır. İadeyi almak için kart bilgilerinizi girin edevlet-iade.xyz,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+L04,HGS geçiş ihlaliniz bulunmaktadır. Cezai işlem başlatılmadan ödeme yapınız: hgs-odeme.top/tr,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+L05,Turkcell: 50 GB hediye internet kazandınız! Tanımlamak için tıklayın http://185.22.14.9/hediye,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+L06,"Değerli müşterimiz, kartınız bloke edildi. Açmak için şifrenizi ve SMS kodunu temsilcimize iletin 0850 000 00 00",phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+L07,"Sayın vatandaş, hakkınızda icra takibi başlatılmıştır. Dosya detayları için uyap-dosya-sorgu.com adresini ziyaret edin.",phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+L08,İnstagram hesabınız telif hakkı ihlali nedeniyle 24 saat içinde kapatılacak. İtiraz için: meta-itiraz-merkezi.com,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+F01,Günde 2 saat çalışarak haftada 15.000 TL kazanın! Kayıt için 500 TL aktivasyon ücreti gönderin.,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+F02,"Kripto yatırım grubumuza katılın, garanti kazanç %40. Başlamak için 1000 TL yatırın.",phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+F03,Deneme bonusu 750 TL + 200 freespin! Hemen üye ol: betxx.vip,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+F04,Tebrikler! Çekilişimizde iPhone 16 kazandınız. Kargo ücreti olan 99 TL'yi ödeyerek ödülünüzü alın.,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+F05,Teknik destek: Bilgisayarınızda lisans sorunu var. AnyDesk kurup bize 9 haneli numarayı söyleyin.,phishing,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H01,Doğrulama kodunuz 482913. Bu kodu kimseyle paylaşmayınız. Banka personeli sizden şifre veya kod istemez.,normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H02,"Garanti BBVA: 4512 ile biten kartınızdan 349,90 TL harcama yapıldı. Size ait değilse 444 0 333'ü arayın.",normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H03,Yurtiçi Kargo: 1234567890 takip no'lu gönderiniz bugün teslim edilecektir.,normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H04,MHRS randevunuz 20.12.2026 saat 10:30'da Ankara Şehir Hastanesi Kardiyoloji polikliniğindedir.,normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H05,e-Devlet şifreniz değiştirilmiştir. Bu işlemi siz yapmadıysanız ALO 160'ı arayın.,normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H06,"Turkcell faturanız 312,45 TL, son ödeme tarihi 25.12.2026. Ödemelerinizi Turkcell Hesabım'dan yapabilirsiniz.",normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H07,İnternet şubenize yeni bir cihazdan giriş yapıldı. Siz değilseniz şifrenizi mobil uygulamadan değiştirin.,normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H08,"Hesabınıza 12.500,00 TL maaş ödemesi yatırılmıştır.",normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H09,Şifre sıfırlama talebiniz alındı. Talebi siz oluşturmadıysanız bu mesajı dikkate almayınız.,normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H10,"Sayın abonemiz, planlı bakım nedeniyle 19.12 02:00-05:00 arası elektrik kesintisi yaşanacaktır.",normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H11,Siparişiniz kargoya verildi. Takip için uygulamamızdaki Siparişlerim sayfasını kullanabilirsiniz.,normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+H12,Okulumuz veli toplantısı Cuma 15:00'te yapılacaktır.,normal,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+P01,Yılbaşına özel tüm ürünlerde %40 indirim! Kampanya 31 Aralık'a kadar. Ret için RET yazıp 3404'e gönderin. B002,spam,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+P02,Migros Money'e özel bu hafta sonu meyve sebzede 2 al 1 öde. Mersis: 0622003,spam,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+P03,Sepette ekstra 100 TL indirim için INDIRIM100 kodunu kullanın. Son gün bugün!,spam,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+P04,Yeni dönem İngilizce kurslarımızda erken kayıt fırsatı. Detaylar için 0212 000 00 00,spam,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+P05,Kaçırma! Seçili kulaklıklarda ücretsiz kargo ve %25 indirim www.ornekmagaza.com.tr,spam,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+P06,Spor salonumuzda 3 ay üyelik alana 1 ay hediye! Kampanya stoklarla sınırlıdır.,spam,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+P07,Turkcell'den size özel 20 GB paket sadece 149 TL. Almak için PAKET yazıp 2222'ye gönderin.,spam,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
+P08,Hafta sonu restoranımızda tatlılar %50 indirimli. Rezervasyon için arayın.,spam,claude_manual_2026-12-18,synthetic_manual,new_diagnostic

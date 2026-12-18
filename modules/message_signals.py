@@ -95,7 +95,8 @@ _REQUEST = (
     r"(?:paylas|ilet|gonder|soyle|gir|ver|yaz|okut|bildir)m[ae]n(?:iz)?\s+gerek\w*|"
     r"(?:atar|gonderir|iletir|soyler|yazar|verir|okur|atabilir|gonderebilir|"
     r"iletebilir|soyleyebilir)\s*m[iu]s[iu]n(?:iz)?|"
-    r"bana\s+(?:at|gonder|ilet|soyle|yaz)"
+    r"bana\s+(?:at|gonder|ilet|soyle|yaz)|"
+    r"(?:yaz|at|paylas)sana|(?:ver|gonder|soyle|ilet)sene"
     r")\b"
 )
 
@@ -118,7 +119,7 @@ _PII = re.compile(
     r"tc\s*(?:kimlik|no)\w*|kart\s+(?:bilgi|numara|no)\w*|"
     r"hesap\s+bilgi\w*|banka\s+bilgi\w*|kisisel\s+bilgi\w*|"
     r"giris\s+bilgi\w*|kullanici\s+adi\w*|"
-    r"bilgi(?:ler)?(?:inizi|ini)\b)"
+    r"bilgi(?:ler)?(?:inizi|ini)\b|adres(?:inizi|ini|\s+bilgi\w*)\b)"
 )
 
 _REMOTE_ACCESS = re.compile(
@@ -133,7 +134,7 @@ _PAY = re.compile(
     r"havale\s+(?:edin|ediniz|yap\w*)|eft\s+yap\w*|"
     r"transfer\s+(?:edin|ediniz)|gonder(?:in|iniz)|"
     r"(?:ode|yatir|gonder|havale\s+et|transfer\s+et)m[ae]n(?:iz)?\s+gerek\w*|"
-    r"(?:on\s+)?odeme\s+yap\w*|"
+    r"(?:on\s+)?odeme\s+yap\w*|odeyerek|yatirarak|gondererek|"
     r"(?:odenmesi|yatirilmasi|gonderilmesi)\s+gerek\w*|"
     r"(?:atar|gonderir|yatirir|yollar)\s*m[iu]s[iu]n(?:iz)?)\b"
 )
@@ -197,7 +198,9 @@ _PROMOTION = re.compile(
     r"(?:\bindirim\w*|\bkampanya\w*|%\s?\d+|\b\d+\s?%|\bfirsat\w*|"
     r"\bkupon\w*|\bozel\s+fiyat\w*|\bkacirma\w*|\bsepette\b|"
     r"\bucretsiz\s+kargo\b|\bb\d{3}\b|\bmersis\b|\biys\b|"
-    r"\bret\s+icin\b|\blisteden\s+cik\w*|\byeni\s+sezon\b)"
+    r"\bret\s+icin\b|\blisteden\s+cik\w*|\byeni\s+sezon\b|"
+    r"\bsize\s+ozel\b|\b(?:sadece|yalnizca)\s+\d|\bsatista\w*|"
+    r"\bbulten\w*|\berken\s+kayit\w*|\byeni\s+(?:urun|model|koleksiyon)\w*)"
 )
 
 _URL = re.compile(
@@ -504,6 +507,10 @@ def _combine(signals: list[dict]) -> str:
         return "high"
 
     codes = {s["code"] for s in signals}
+
+    # Ödül / garanti kazanç vaadi + ödeme talebi: klasik ön ödeme dolandırıcılığı.
+    if {"PRIZE_OR_PROFIT", "SEND_MONEY_OR_IBAN"} <= codes:
+        return "high"
     context = codes & {
         "CONTAINS_LINK", "THREAT_OR_FEAR", "URGENCY",
         "SUSPICIOUS_URL_STRUCTURE",

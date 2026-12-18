@@ -268,3 +268,6 @@ Thumbs.db
 *.bak.*
 # Local RAG knowledge index
 /knowledge/index_v2/
+
+# Smoke test outputs
+reports/
