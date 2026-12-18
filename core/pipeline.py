@@ -8,18 +8,73 @@ from numbers import Real
 from typing import Any
 
 
+from modules.message_signals import detect_signals
+
+
 CLASSES = ("normal", "spam", "phishing")
 logger = logging.getLogger(__name__)
 
+# Belirsizlik eşikleri. Kalibre EDİLMEMİŞ softmax skorları üzerinde,
+# bağımsız bir doğrulama kümesi olmadan seçilmiş temkinli başlangıç
+# değerleridir; 120 challenge setine göre ayarlanmamıştır.
+MIN_TOP_PROBABILITY = 0.55
+MIN_MARGIN = 0.20
 
-def _error(message: str) -> dict[str, Any]:
+
+def _empty_signals() -> dict[str, Any]:
+    return {
+        "version": None,
+        "risk_level": "unknown",
+        "signals": [],
+        "urls": [],
+        "is_promotional": False,
+    }
+
+
+def _safe_signals(text: str) -> dict[str, Any]:
+    """Sinyal katmanı hata verirse analiz yine de devam eder."""
+    try:
+        return detect_signals(text)
+    except Exception:
+        logger.exception("Mesaj sinyalleri çıkarılamadı.")
+        return _empty_signals()
+
+
+def _red_flags(signals: dict[str, Any]) -> list[str]:
+    """Bilgi düzeyi dışındaki sinyallerin başlıkları (geriye dönük uyum)."""
+    return [
+        item["title"]
+        for item in signals.get("signals", [])
+        if item.get("severity") != "info"
+    ]
+
+
+def _uncertainty(scores: dict[str, float]) -> tuple[bool, str | None]:
+    ordered = sorted(scores.values(), reverse=True)
+    top, second = ordered[0], ordered[1]
+
+    if top < MIN_TOP_PROBABILITY:
+        return True, "Modelin en yüksek skoru düşük."
+
+    if top - second < MIN_MARGIN:
+        return True, "İki sınıfın skorları birbirine çok yakın."
+
+    return False, None
+
+
+def _error(
+    message: str,
+    signals: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Standart hata yanıtı oluşturur."""
+    signals = signals or _empty_signals()
     return {
         "status": "error",
         "message": message,
         "label": None,
         "class_probabilities": None,
-        "red_flags": [],
+        "red_flags": _red_flags(signals),
+        "signals": signals,
     }
 
 
@@ -86,6 +141,9 @@ def analyze_text(
     if not cleaned_text:
         return _error("Analiz edilecek metin boş.")
 
+    # Davranış ve bağlantı sinyalleri modelden bağımsız çıkarılır.
+    signals = _safe_signals(cleaned_text)
+
     # BERTurk henüz bağlanmadıysa
     if predictor is None:
         return {
@@ -94,7 +152,8 @@ def analyze_text(
             "text": cleaned_text,
             "label": None,
             "class_probabilities": None,
-            "red_flags": [],
+            "red_flags": _red_flags(signals),
+            "signals": signals,
         }
 
     # Model hazır olduğunda tahmin gerçekleştirilir
@@ -103,12 +162,30 @@ def analyze_text(
             predictor(cleaned_text)
         )
 
+    except FileNotFoundError:
+        logger.error("Model dosyaları bulunamadı.")
+        return _error(
+            "Model dosyaları bulunamadı. "
+            "models/berturk_v3_optimized klasörünü kontrol edin.",
+            signals,
+        )
+
     except (TypeError, ValueError):
-        return _error("Model çıktısı beklenen biçimde değil.")
+        return _error("Model çıktısı beklenen biçimde değil.", signals)
 
     except Exception:
         logger.exception("Model tahmini sırasında hata oluştu.")
-        return _error("Model çalıştırılırken hata oluştu.")
+        return _error("Model çalıştırılırken hata oluştu.", signals)
+
+    scores = prediction["class_probabilities"]
+    is_uncertain, uncertainty_reason = _uncertainty(scores)
+
+    # Model "normal" veya "spam" derken yüksek riskli davranış sinyali
+    # varsa etiket DEĞİŞTİRİLMEZ; kullanıcıya ayrıca uyarı gösterilir.
+    model_signal_conflict = (
+        prediction["label"] != "phishing"
+        and signals.get("risk_level") == "high"
+    )
 
     return {
         "status": "success",
@@ -116,6 +193,11 @@ def analyze_text(
         "text": cleaned_text,
         "label": prediction["label"],
         "model_version": prediction["model_version"],
-        "class_probabilities": prediction["class_probabilities"],
-        "red_flags": [],
+        "class_probabilities": scores,
+        "probabilities_calibrated": False,
+        "is_uncertain": is_uncertain,
+        "uncertainty_reason": uncertainty_reason,
+        "model_signal_conflict": model_signal_conflict,
+        "red_flags": _red_flags(signals),
+        "signals": signals,
     }
