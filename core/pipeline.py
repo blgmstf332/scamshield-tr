@@ -190,6 +190,26 @@ def analyze_text(
     scores = prediction["class_probabilities"]
     is_uncertain, uncertainty_reason = _uncertainty(scores)
 
+    # Model "spam/ticari" dedi ama metinde hiçbir ticari/kampanya ifadesi
+    # yok: eğitim verisindeki kaynak kısayolları (ör. "B002" gönderici
+    # kodu, kurumsal SMS kalıbı) nedeniyle işlem bildirimleri spam
+    # sanılabiliyor. Etiket değişmez; sonuç kararsız olarak işaretlenir.
+    if (
+        prediction["label"] == "spam"
+        and not signals.get("is_promotional")
+        and signals.get("risk_level") in ("none", "low")
+    ):
+        is_uncertain = True
+        uncertainty_reason = (
+            "Model ticari mesaj dedi, ancak metinde kampanya veya "
+            "reklam ifadesi bulunamadı"
+            + (
+                "; mesaj bir işlem bildirimi olabilir."
+                if signals.get("is_transaction_notice")
+                else "."
+            )
+        )
+
     # Model "normal" veya "spam" derken yüksek riskli davranış sinyali
     # varsa etiket DEĞİŞTİRİLMEZ; kullanıcıya ayrıca uyarı gösterilir.
     model_signal_conflict = (

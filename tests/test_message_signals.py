@@ -69,6 +69,9 @@ class ScamSignalTests(unittest.TestCase):
     def test_gonderiniz_emir(self):
         self.assertIn("SHARE_CODE_OR_PASSWORD", codes("Kodunuzu bize gönderiniz."))
 
+    def test_gayriresmi_ibana_gonder(self):
+        self.assertEqual(risk("Şu ibana 100 tl gönder yoksa ceza alırsın"), "high")
+
     def test_kayit_ucreti(self):
         text = (
             "İş başvurunuz kabul edildi. İşe giriş işlemlerini başlatmak için "
@@ -110,6 +113,17 @@ class HardNegativeTests(unittest.TestCase):
         # "Gönderiniz" = kargonuz; emir kipi sayılmamalı.
         self.assertNotIn("UPFRONT_FEE", codes("Gönderiniz gümrükte takıldı"))
         self.assertEqual(risk("Gönderiniz dağıtıma çıkarılmıştır."), "none")
+
+    def test_fast_bildirimi(self):
+        text = ("Degerli musterimiz, OZ**** DE**** tarafindan gonderilen 7.475,00 TL "
+                "tutarindaki FAST para transferi hesabiniza gecmistir. B002")
+        result = detect_signals(text)
+        self.assertEqual(result["risk_level"], "none")
+        self.assertFalse(result["is_promotional"])
+        self.assertTrue(result["is_transaction_notice"])
+
+    def test_gunluk_para_cumlesi(self):
+        self.assertEqual(risk("Yarın 100 TL getiririm, akşam görüşürüz"), "none")
 
     def test_otp_mesaji(self):
         text = "Doğrulama kodunuz: 482913. Bu kodu kimseyle paylaşmayınız."

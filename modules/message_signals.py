@@ -140,6 +140,7 @@ _PAY = re.compile(
     r"transfer\s+(?:edin|ediniz)|gonder(?:in|iniz(?=\s*(?:[.!,;:]|$)))|"
     r"(?:ode|yatir|gonder|havale\s+et|transfer\s+et)m[ae]n(?:iz)?\s+gerek\w*|"
     r"(?:on\s+)?odeme\s+yap\w*|odeyerek|yatirarak|gondererek|"
+    r"ode|yatir|gonder|yolla(?:yin|yiniz)?|havale\s+et|at|"
     r"(?:odenmesi|yatirilmasi|gonderilmesi)\s+gerek\w*|"
     r"(?:atar|gonderir|yatirir|yollar)\s*m[iu]s[iu]n(?:iz)?)\b"
 )
@@ -166,7 +167,7 @@ _URGENCY = re.compile(
     r"\b(?:hemen|acil\w*|derhal|ivedi\w*|bugun\s+icinde|"
     r"son\s+\d+\s+(?:saat|dakika|gun)|"
     r"\d+\s+(?:saat|dakika)\s+i[cç](?:inde|erisinde)|"
-    r"aksi\s+(?:halde|takdirde))\b"
+    r"aksi\s+(?:halde|takdirde)|yoksa)\b"
 )
 
 _THREAT = re.compile(
@@ -199,10 +200,20 @@ _CLICK = re.compile(
     r"giris\s+yap(?:in|iniz)\b|adres\w*\s+guncelle\w*)"
 )
 
+# Tamamlanmış işlem bildirimi (bilgi amaçlı; risk değildir).
+_TRANSACTION = re.compile(
+    r"\b(?:hesabiniza\s+(?:gec\w*|yatiril\w*|aktaril\w*)|"
+    r"tarafindan\s+gonderilen|islem\w*\s+(?:basariyla\s+)?tamamlan\w*|"
+    r"odemeniz\s+(?:alin|gerceklesti)\w*|harcama\s+yapil\w*|"
+    r"kartinizdan\s+\d[\d.,]*\s*(?:tl|try))"
+)
+
 _PROMOTION = re.compile(
     r"(?:\bindirim\w*|\bkampanya\w*|%\s?\d+|\b\d+\s?%|\bfirsat\w*|"
     r"\bkupon\w*|\bozel\s+fiyat\w*|\bkacirma\w*|\bsepette\b|"
-    r"\bucretsiz\s+kargo\b|\bb\d{3}\b|\bmersis\b|\biys\b|"
+    r"\bucretsiz\s+kargo\b|"
+    r"\b\d+\s+al\s+\d+\s+ode\b|\b\w+\s+ozel\s+(?:indirim|fiyat|firsat)\w*|"
+    r"\b(?:hafta\s*sonu|yilbasi|bayram)\w*\s+ozel\b|"
     r"\bret\s+icin\b|\blisteden\s+cik\w*|\byeni\s+sezon\b|"
     r"\bsize\s+ozel\b|\b(?:sadece|yalnizca)\s+\d|\bsatista\w*|"
     r"\bbulten\w*|\berken\s+kayit\w*|\byeni\s+(?:urun|model|koleksiyon)\w*)"
@@ -498,8 +509,22 @@ def detect_signals(text: str) -> dict[str, Any]:
             promo_hit,
         ))
 
+    transaction_hit = _first(text, folded, _TRANSACTION)
+    is_transaction_notice = transaction_hit is not None and not any(
+        s["severity"] in ("medium", "high") for s in signals
+    )
+    if is_transaction_notice:
+        signals.append(_signal(
+            "TRANSACTION_NOTICE", "info",
+            "İşlem bildirimi gibi görünüyor",
+            "Tamamlanmış bir işlemi bildiriyor ve sizden bir eylem istemiyor. "
+            "Şüpheniz varsa bankanızın uygulamasından kontrol edin.",
+            transaction_hit,
+        ))
+
     return {
         "version": SIGNALS_VERSION,
+        "is_transaction_notice": is_transaction_notice,
         "risk_level": _combine(signals),
         "signals": signals,
         "urls": urls,

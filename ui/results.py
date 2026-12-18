@@ -239,7 +239,7 @@ def render_analysis_result(result: dict) -> None:
                 "dikkatle inceleyin."
             )
 
-        if label == "spam" or signals.get("is_promotional"):
+        if signals.get("is_promotional"):
             st.info(
                 "Ticari / kampanya içeriği görünüyor. Bu göndericiye İYS "
                 "onayı vermediyseniz istenmeyen ileti olarak "

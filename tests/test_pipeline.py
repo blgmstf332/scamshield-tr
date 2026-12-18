@@ -170,5 +170,26 @@ class SignalIntegrationTests(unittest.TestCase):
         self.assertEqual(result["label"], "normal")
 
 
+    def test_spam_ama_reklam_yok(self):
+        text = (
+            "Degerli musterimiz, OZ**** DE**** tarafindan gonderilen 7.475,00 TL "
+            "tutarindaki FAST para transferi hesabiniza gecmistir. Her turlu soru "
+            "ve destek ihtiyaciniz icin 444 8 444 Odeabank Iletisim Merkezi'ni "
+            "arayabilirsiniz. B002"
+        )
+        result = analyze_text(text, _fixed("spam", 0.006, 0.994, 0.0))
+        self.assertEqual(result["label"], "spam")
+        self.assertTrue(result["is_uncertain"])
+        self.assertIn("işlem bildirimi", result["uncertainty_reason"])
+        self.assertFalse(result["signals"]["is_promotional"])
+
+    def test_ibana_gonder_celiski(self):
+        result = analyze_text(
+            "Şu ibana 100 tl gönder yoksa ceza alırsın",
+            _fixed("normal", 0.999, 0.0, 0.001),
+        )
+        self.assertTrue(result["model_signal_conflict"])
+
+
 if __name__ == "__main__":
     unittest.main()
