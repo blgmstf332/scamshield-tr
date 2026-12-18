@@ -42,6 +42,18 @@ def load_cases(path: Path) -> list[dict]:
     if rows and {"ID", "TEXT", "LABEL_STR"} <= set(rows[0]):  # build_pool çıktısı (val_id/val_ood)
         rows = [{"id": r["ID"], "text": r["TEXT"], "expected": r["LABEL_STR"],
                  "source": r.get("SOURCE_NAME", "")} for r in rows]
+    elif rows and not {"id", "text", "expected"} <= set(rows[0]):
+        # Genel biçim (ör. FINAL_CHALLENGE_V1.csv): metin/etiket sütununu bul, etiketi eşle.
+        from training.v4lite.build_pool import LABEL_COLS, TEXT_COLS, _pick
+        from training.v4lite.common import map_label
+        cols = list(rows[0])
+        tcol, lcol = _pick(cols, TEXT_COLS), _pick(cols, ["expected"] + LABEL_COLS)
+        icol = _pick(cols, ["id", "ID", "record_id", "message_id", "challenge_id"])
+        if not tcol or not lcol:
+            raise SystemExit(f"{path}: metin/etiket sütunu bulunamadı. Sütunlar: {cols}")
+        rows = [{"id": r[icol] if icol else f"R{i:04d}", "text": r[tcol],
+                 "expected": map_label(r[lcol]) or str(r[lcol]).strip().lower()}
+                for i, r in enumerate(rows)]
     if not rows or not {"id", "text", "expected"} <= set(rows[0]):
         raise SystemExit(f"{path}: id,text,expected sütunları gerekli.")
     skipped = [r for r in rows if r["expected"] == "uncertain"]

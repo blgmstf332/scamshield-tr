@@ -47,7 +47,7 @@ ORIGIN_PRIORITY = {  # tekrar eden kayıtta hangisi tutulur (küçük = öncelik
     "UNVERIFIED_TR": 3, "TRANSLATED_TR": 4, "SYNTHETIC_TR": 5,
 }
 
-TEXT_COLS = ["TEXT", "text", "message", "mesaj", "Message", "sms", "content"]
+TEXT_COLS = ["TEXT", "text", "message", "mesaj", "metin", "Message", "message_text", "text_masked", "sms", "content"]
 LABEL_COLS = ["v4_label", "LABEL_NAME", "label_name", "LABEL", "label", "expected", "labels",
               "class", "Class", "category", "classification"]
 SOURCE_COLS = ["SOURCE_NAME", "source_name", "source_dataset", "source", "SOURCE", "sources"]
