@@ -82,6 +82,41 @@ class BuildPoolTests(unittest.TestCase):
         self.assertEqual(rows, [("Merhaba, yarın 10da.", "normal"),
                                 ("KAZANDINIZ, hemen\ntıklayın, son gün", "spam")])
 
+    def test_v4_candidates_columns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "v4_unique_candidates.csv"
+            with path.open("w", encoding="utf-8", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["candidate_id", "template_group", "text", "sources", "legacy_labels",
+                            "exact_label_conflict", "group_label_conflict", "protected", "v4_label",
+                            "approved_for_training"])
+                w.writerow(["c1", "g1", "Kampanya başladı %20 indirim", "SrcA|SrcB", "1", "False", "False",
+                            "False", "PROMOTION", "True"])
+                w.writerow(["c2", "g2", "Kodunuzu bana iletin", "SrcA", "2", "False", "False", "False", "", ""])
+                w.writerow(["c3", "g3", "Test seti mesajı", "SrcA", "0", "False", "False", "True", "NORMAL", ""])
+                w.writerow(["c4", "g4", "Çelişkili mesaj", "SrcA", "0|2", "True", "False", "False", "", ""])
+                w.writerow(["c5", "g5", "Ne olduğu belli değil", "SrcA", "0", "False", "False", "False",
+                            "UNCERTAIN", ""])
+            protect = []
+            rows = build_pool.load_local(path, protect)
+        by_text = {r["TEXT"]: r for r in rows}
+        self.assertEqual(protect, [("protected:v4_unique_candidates.csv", "Test seti mesajı")])
+        self.assertNotIn("Test seti mesajı", by_text)
+        self.assertEqual(by_text["Kampanya başladı %20 indirim"]["LABEL_STR"], "spam")
+        self.assertEqual(by_text["Kampanya başladı %20 indirim"]["SOURCE_NAME"], "SrcA")
+        self.assertEqual(by_text["Kodunuzu bana iletin"]["LABEL_STR"], "phishing")
+        self.assertEqual(by_text["Kodunuzu bana iletin"]["VERIFICATION_STATUS"], "legacy_label_unverified")
+        self.assertTrue(by_text["Çelişkili mesaj"]["PRE_REVIEW"])
+        self.assertEqual(by_text["Ne olduğu belli değil"]["PRE_REVIEW"], "v4_label_uncertain")
+
+    def test_lenient_csv_unclosed_quote(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "phishing.csv"
+            body = "a,b\n" + "".join(f"x{i},y{i}\n" for i in range(20)) + '"bozuk,satir\nz,w\n'
+            path.write_text(body, encoding="utf-8")
+            df = build_pool._read_csv(path, lenient=True)
+        self.assertGreaterEqual(len(df), 19)
+
     def test_end_to_end_excludes_protected_and_keeps_groups_apart(self):
         random.seed(3)
         words = ("ev okul araba kitap çay kahve yarın akşam toplantı proje market tatil deniz film "
@@ -113,7 +148,7 @@ class BuildPoolTests(unittest.TestCase):
                 build_pool.RAW_DIR = old
 
             self.assertGreaterEqual(report["excluded_overlap"], 1)
-            self.assertEqual(report["review_queue_by_reason"].get("label_unmapped_or_uncertain"), 1)
+            self.assertEqual(report["review_queue_by_reason"].get("v4_label_uncertain"), 1)
             import pandas as pd
             train = pd.read_csv(tmp / "out" / "train.csv")
             val = pd.read_csv(tmp / "out" / "val_id.csv")

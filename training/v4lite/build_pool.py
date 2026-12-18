@@ -48,9 +48,10 @@ ORIGIN_PRIORITY = {  # tekrar eden kayıtta hangisi tutulur (küçük = öncelik
 }
 
 TEXT_COLS = ["TEXT", "text", "message", "mesaj", "Message", "sms", "content"]
-LABEL_COLS = ["LABEL_NAME", "label_name", "LABEL", "label", "expected", "labels",
+LABEL_COLS = ["v4_label", "LABEL_NAME", "label_name", "LABEL", "label", "expected", "labels",
               "class", "Class", "category", "classification"]
-SOURCE_COLS = ["SOURCE_NAME", "source_name", "source_dataset", "source", "SOURCE"]
+SOURCE_COLS = ["SOURCE_NAME", "source_name", "source_dataset", "source", "SOURCE", "sources"]
+TRUE_VALUES = {"1", "true", "yes", "evet", "y", "t"}
 ORIGIN_COLS = ["DATA_ORIGIN", "data_origin", "origin", "ORIGIN"]
 CHANNEL_COLS = ["MESSAGE_TYPE", "message_type", "channel", "CHANNEL"]
 
@@ -72,12 +73,29 @@ def _row(text, label, *, source, origin, license_, url="", date="", channel="",
     }
 
 
-def _read_csv(path: Path) -> pd.DataFrame:
+def _read_csv(path: Path, lenient: bool = False) -> pd.DataFrame:
+    """CSV oku. lenient=True: bozuk satırları atla; kapanmamış tırnak varsa
+    hatadan önceki satırlara kadar oku ve kaç satır okunduğunu yazdır."""
     for enc in ("utf-8-sig", "cp1254", "iso-8859-9"):
         try:
             return pd.read_csv(path, encoding=enc, dtype=str, keep_default_na=False)
         except UnicodeDecodeError:
             continue
+        except pd.errors.ParserError as exc:
+            if not lenient:
+                raise
+            m = re.search(r"row (\d+)", str(exc))
+            try:
+                df = pd.read_csv(path, encoding=enc, dtype=str, keep_default_na=False,
+                                 engine="python", on_bad_lines="skip")
+            except pd.errors.ParserError:
+                if not m:
+                    raise
+                df = pd.read_csv(path, encoding=enc, dtype=str, keep_default_na=False,
+                                 nrows=max(0, int(m.group(1)) - 2))
+            print(f"UYARI: {path.name} bozuk satır içeriyor ({exc}); {len(df)} satır okundu.",
+                  file=sys.stderr)
+            return df
     raise SystemExit(f"Dosya okunamadı (kodlama): {path}")
 
 
@@ -168,7 +186,7 @@ def load_olta(limit: int, seed: int) -> list[dict]:
         path = base / fname
         if not path.exists():
             continue
-        df = _read_csv(path)
+        df = _read_csv(path, lenient=True)
         # Aynı e-postanın URL'li/URL'siz iki hâli var; birini seç (yoksa diğerini).
         text = df["email_with_url"].where(df["email_with_url"].str.strip() != "", df["email_without_url"])
         df = df.assign(_text=text)
@@ -186,23 +204,60 @@ def load_olta(limit: int, seed: int) -> list[dict]:
     return rows
 
 
-def load_local(path: Path) -> list[dict]:
+def _truthy(value) -> bool:
+    return str(value).strip().lower() in TRUE_VALUES
+
+
+def load_local(path: Path, protect_out: list) -> list[dict]:
+    """Yerel havuz dosyası.
+
+    v4_unique_candidates.csv gibi V4 aday dosyaları için:
+    - protected=true kayıtlar eğitime girmez ve koruma listesine eklenir;
+    - v4_label boşsa legacy_labels yalnızca tek ve tanınır bir değerse kullanılır
+      (LABEL_CONFIDENCE=LOW, VERIFICATION_STATUS=legacy_label_unverified);
+    - exact/group_label_conflict=true kayıtlar inceleme kuyruğuna gider.
+    """
     df = _read_csv(path)
     tcol, lcol = _pick(df.columns, TEXT_COLS), _pick(df.columns, LABEL_COLS)
-    if not tcol or not lcol:
+    legacy = "legacy_labels" if "legacy_labels" in df.columns else None
+    if not tcol or not (lcol or legacy):
         raise SystemExit(f"{path}: metin/etiket sütunu bulunamadı. Sütunlar: {list(df.columns)}")
     scol, ocol, ccol = (_pick(df.columns, SOURCE_COLS), _pick(df.columns, ORIGIN_COLS),
                         _pick(df.columns, CHANNEL_COLS))
     rows = []
     for _, r in df.iterrows():
+        if "protected" in df.columns and _truthy(r["protected"]):
+            protect_out.append((f"protected:{path.name}", r[tcol]))
+            continue
         origin = (r[ocol].strip().upper() if ocol and r[ocol].strip() else "UNVERIFIED_TR")
         if origin not in ORIGIN_PRIORITY:
             origin = "UNVERIFIED_TR"
-        rows.append(_row(
-            r[tcol], map_label(r[lcol]), source=(r[scol] if scol and r[scol] else path.stem),
-            origin=origin, license_="see_source_record", channel=(r[ccol] if ccol else ""),
-            notes=f"local:{path.name};raw_label={r[lcol]}",
-        ))
+        raw_label = r[lcol].strip() if lcol else ""
+        label, confidence, status, pre_review = map_label(raw_label), "MEDIUM", "source_label", ""
+        if raw_label.upper() == "UNCERTAIN":
+            label, pre_review = None, "v4_label_uncertain"
+        elif not raw_label and legacy:
+            parts = {p.strip() for p in re.split(r"[|;,/]", r[legacy]) if p.strip()}
+            mapped = {map_label(p) for p in parts}
+            if len(mapped) == 1 and None not in mapped:
+                label, confidence, status = mapped.pop(), "LOW", "legacy_label_unverified"
+            else:
+                label, pre_review = None, "legacy_label_missing_or_conflicting"
+        for flag in ("exact_label_conflict", "group_label_conflict"):
+            if flag in df.columns and _truthy(r[flag]):
+                pre_review = pre_review or flag
+        source = (re.split(r"[|;,]", r[scol])[0].strip() if scol and r[scol] else path.stem)
+        approved = ("approved_for_training" in df.columns and _truthy(r["approved_for_training"]))
+        row = _row(
+            r[tcol], label, source=source, origin=origin, license_="see_source_record",
+            channel=(r[ccol] if ccol else ""), confidence=confidence, status=status,
+            notes=f"local:{path.name};raw_label={raw_label or (r[legacy] if legacy else '')}"
+                  + (";approved_for_training" if approved else ""),
+        )
+        if "template_group" in df.columns:
+            row["NOTES"] += f";v4_template_group={r['template_group']}"
+        row["PRE_REVIEW"] = pre_review
+        rows.append(row)
     return rows
 
 
@@ -287,8 +342,9 @@ def build(args) -> dict:
             load_errors[name] = f"{type(exc).__name__}: {exc}"
             print(f"UYARI: {name} yüklenemedi, atlanıyor: {load_errors[name]}", file=sys.stderr)
     report["load_errors"] = load_errors
+    local_protect: list = []
     for p in args.local:
-        rows += load_local(Path(p))
+        rows += load_local(Path(p), local_protect)
     if not rows:
         raise SystemExit("Hiç kayıt yok. Önce fetch_open_data çalıştırın veya --local verin.")
     df = pd.DataFrame(rows)
@@ -311,6 +367,10 @@ def build(args) -> dict:
         review.append(part)
         df = df[~mask].copy()
 
+    if "PRE_REVIEW" in df:
+        df["PRE_REVIEW"] = df["PRE_REVIEW"].fillna("")
+        for reason in sorted(set(df["PRE_REVIEW"]) - {""}):
+            to_review(df["PRE_REVIEW"] == reason, reason)
     to_review(df["_key"].str.len() < 8, "too_short_or_empty")
     to_review(df["LABEL_STR"].isna(), "label_unmapped_or_uncertain")
     to_review(df["MASK_COUNT"] >= args.max_masks, "masking_limits_decision")
@@ -320,7 +380,8 @@ def build(args) -> dict:
     protect = [("bulwark:" + s, t) for s, t in zip(bulwark.get("subset", []), bulwark.get("text", []))]
     protect += load_protect_texts([ROOT / "tests" / "data" / "diagnostic_cases.csv"]
                                   + [Path(p) for p in args.protect])
-    report["protected_texts"] = dict(Counter(s.split(":")[0] for s, _ in protect))
+    protect += local_protect
+    report["protected_texts"] = dict(Counter(s.split(":")[0] if s.startswith("bulwark") else s for s, _ in protect))
     excluded = pd.DataFrame()
     if protect:
         pkeys = [template_key(normalize_v4(t)) for _, t in protect]
@@ -460,6 +521,7 @@ def build(args) -> dict:
     report["final_by_split_label"] = pd.crosstab(final["SPLIT"], final["LABEL_STR"]).to_dict(orient="index")
     report["final_by_source_label"] = crosstab(final, "SOURCE_NAME")
     report["final_by_origin_label"] = crosstab(final, "DATA_ORIGIN")
+    report["final_by_verification_label"] = crosstab(final, "VERIFICATION_STATUS")
     report["final_char_len_median_by_label"] = final.groupby("LABEL_STR")["CHAR_COUNT"].median().to_dict()
     report["review_queue_by_reason"] = (review_df["REVIEW_REASON"].value_counts().to_dict()
                                         if len(review_df) else {})
@@ -476,7 +538,7 @@ def render_md(r: dict) -> str:
     for key in ("load_errors", "loaded_by_source", "protected_texts", "excluded_overlap", "exact_duplicates_removed",
                 "template_groups", "mixed_label_groups", "after_template_cap",
                 "after_source_and_synthetic_caps", "synthetic_dropped_from_val", "short_phishing_le100",
-                "review_queue_by_reason", "final_by_split_label", "final_by_origin_label",
+                "review_queue_by_reason", "final_by_split_label", "final_by_origin_label", "final_by_verification_label",
                 "final_by_source_label", "final_char_len_median_by_label",
                 "bulwark_real_sms_dev", "bulwark_real_sms_test", "bulwark_ambiguous_excluded"):
         if key in r:
