@@ -193,8 +193,8 @@ def load_olta(limit: int, seed: int) -> list[dict]:
         per_class = limit // 2
         if per_class and len(df) > per_class:
             # sektör x kategori dengeli örnekleme
-            df = (df.groupby(["sector", "category"], group_keys=False)
-                    .apply(lambda g: g.sample(min(len(g), max(1, per_class // 12)), random_state=seed)))
+            df = df.groupby(["sector", "category"], group_keys=False).sample(frac=1.0, random_state=seed)
+            df = df.groupby(["sector", "category"], group_keys=False).head(max(1, per_class // 12))
             df = df.sample(min(len(df), per_class), random_state=seed)
         for _, r in df.iterrows():
             rows.append(_row(r["_text"], label, source="OLTA_TR", origin="SYNTHETIC_TR",
@@ -499,11 +499,29 @@ def build(args) -> dict:
         real = bulwark[(bulwark["subset"] == "real_sms")]
         amb = real.get("ambiguous", pd.Series(False, index=real.index)).map(lambda v: v is True or str(v).lower() == "true")
         report["bulwark_ambiguous_excluded"] = int(amb.sum())
+        real = real[~amb].copy()
+        real["orig_split"] = real["eval_split"]
+        report["bulwark_original_split"] = pd.crosstab(real["orig_split"], real["label_v3"]).to_dict(orient="index")
+        if args.bulwark_split == "resplit":
+            # Orijinal dev'de fraud çok az (18.12 ölçümü: 4). Göndericiye göre gruplu,
+            # sınıf dengeli yeniden bölme: aynı gönderici iki tarafta olmaz.
+            from sklearn.model_selection import StratifiedGroupKFold
+            sender = real.get("sender", pd.Series("", index=real.index)).fillna("").astype(str)
+            fallback = real.get("sender_type", pd.Series("", index=real.index)).fillna("").astype(str)
+            groups = sender.where(sender.str.strip() != "", "type:" + fallback)
+            sgkf = StratifiedGroupKFold(n_splits=2, shuffle=True, random_state=args.seed)
+            _, test_idx = next(sgkf.split(real, real["label_v3"], groups))
+            real["eval_split"] = "dev"
+            real.iloc[test_idx, real.columns.get_loc("eval_split")] = "test"
+            report["bulwark_resplit_groups_overlap"] = len(
+                set(groups[real["eval_split"] == "dev"]) & set(groups[real["eval_split"] == "test"]))
+        report["bulwark_split_mode"] = args.bulwark_split
         for split in ("dev", "test"):
-            part = real[(real["eval_split"] == split) & ~amb]
+            part = real[real["eval_split"] == split]
             path = out_dir / "eval" / f"bulwark_real_sms_{split}.csv"
             part.rename(columns={"label_v3": "expected"}).reindex(
-                columns=["text", "expected", "label", "category", "channel", "sender_type", "difficulty"]
+                columns=["text", "expected", "label", "category", "channel", "sender_type", "difficulty",
+                         "orig_split"]
             ).assign(id=[f"BW_{split}_{i:03d}" for i in range(len(part))]).to_csv(
                 path, index=False, encoding="utf-8")
             path.with_suffix(".csv.sha256").write_text(file_sha256(path) + "\n", encoding="utf-8")
@@ -540,6 +558,7 @@ def render_md(r: dict) -> str:
                 "after_source_and_synthetic_caps", "synthetic_dropped_from_val", "short_phishing_le100",
                 "review_queue_by_reason", "final_by_split_label", "final_by_origin_label", "final_by_verification_label",
                 "final_by_source_label", "final_char_len_median_by_label",
+                "bulwark_split_mode", "bulwark_original_split", "bulwark_resplit_groups_overlap",
                 "bulwark_real_sms_dev", "bulwark_real_sms_test", "bulwark_ambiguous_excluded"):
         if key in r:
             lines += [f"## {key}", "", "```", json.dumps(r[key], ensure_ascii=False, indent=2, default=str),
@@ -562,6 +581,8 @@ def parse_args(argv=None):
     p.add_argument("--max-masks", type=int, default=2, help="bu kadar [MASK] varsa inceleme kuyruğuna")
     p.add_argument("--olta-limit", type=int, default=1500)
     p.add_argument("--folds", type=int, default=5)
+    p.add_argument("--bulwark-split", choices=["resplit", "original"], default="resplit",
+                   help="resplit: göndericiye göre gruplu, sınıf dengeli 50/50 dev/test (varsayılan)")
     p.add_argument("--seed", type=int, default=42)
     return p.parse_args(argv)
 

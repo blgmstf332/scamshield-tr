@@ -127,8 +127,9 @@ class BuildPoolTests(unittest.TestCase):
             (raw / "bulwark" / "data").mkdir(parents=True)
             leak = "Kartınızla 250 TL işlem yapıldı. B002"
             with (raw / "bulwark" / "data" / "real_sms.jsonl").open("w", encoding="utf-8") as f:
-                for i, split in enumerate(["dev", "test"] * 3):
-                    f.write(json.dumps({"text": f"{leak} {i}", "label": "legitimate", "eval_split": split,
+                for i, split in enumerate(["dev", "test"] * 6):
+                    f.write(json.dumps({"text": f"{leak} {i}", "label": ["legitimate", "fraud"][i % 4 < 2],
+                                        "eval_split": split, "sender": f"S{i // 2}",
                                         "ambiguous": i == 0}, ensure_ascii=False) + "\n")
             local = tmp / "pool.csv"
             with local.open("w", encoding="utf-8", newline="") as f:
@@ -155,7 +156,10 @@ class BuildPoolTests(unittest.TestCase):
             self.assertFalse(train["TEXT"].str.contains("B002").any())
             self.assertFalse(set(train["TEMPLATE_GROUP"]) & set(val["TEMPLATE_GROUP"]))
             dev = pd.read_csv(tmp / "out" / "eval" / "bulwark_real_sms_dev.csv")
-            self.assertEqual(len(dev), 2)  # ambiguous=True olan dev satırı çıkarıldı
+            test = pd.read_csv(tmp / "out" / "eval" / "bulwark_real_sms_test.csv")
+            self.assertEqual(len(dev) + len(test), 11)  # ambiguous=True satır çıkarıldı
+            self.assertEqual(report["bulwark_resplit_groups_overlap"], 0)
+            self.assertEqual(set(dev["expected"]), {"normal", "phishing"})
             self.assertTrue((tmp / "out" / "eval" / "bulwark_real_sms_test.csv.sha256").exists())
 
 
