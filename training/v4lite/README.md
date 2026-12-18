@@ -27,7 +27,7 @@ python -m training.v4lite.eval_external --model v3 --cases tests\data\diagnostic
 python -m pytest -q tests\test_v4lite.py
 ```
 
-Hedefli karşıt-çiftler: `training/v4lite/targeted/minimal_pairs_v1.csv`. İnceleyip doğru bulduğunuz satırda `review_status` değerini `approved` yapın (yanlışsa etiketi düzeltin ya da `rejected` yazın). build_pool'a `--targeted training\v4lite\targeted\minimal_pairs_v1.csv` ekleyin; yalnız onaylı satırlar eğitime girer, hep train tarafında kalır.
+Hedefli karşıt-çiftler: `training/v4lite/targeted/minimal_pairs_v1.csv`. En kolay inceleme: `python -m training.v4lite.review_pairs` (çiftleri tek tek gösterir). Elle düzenlemek isterseniz doğru bulduğunuz satırda `review_status` değerini `approved` yapın (yanlışsa etiketi düzeltin ya da `rejected` yazın). build_pool'a `--targeted training\v4lite\targeted\minimal_pairs_v1.csv` ekleyin; yalnız onaylı satırlar eğitime girer, hep train tarafında kalır.
 
 `--local` dosyalarında metin/etiket sütunu otomatik bulunur (`text`/`TEXT`,
 `label`/`LABEL`/`LABEL_NAME` ...). Bulunamazsa betik sütun adlarını yazdırıp durur.

@@ -163,5 +163,20 @@ class BuildPoolTests(unittest.TestCase):
             self.assertTrue((tmp / "out" / "eval" / "bulwark_real_sms_test.csv.sha256").exists())
 
 
+class ReviewPairsTests(unittest.TestCase):
+
+    def test_review_writes_status(self):
+        import shutil
+        from training.v4lite import review_pairs
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "mp.csv"
+            shutil.copy(review_pairs.DEFAULT, path)
+            answers = iter(["", "2", "s", "r", "", "q"])
+            review_pairs.main(["--file", str(path)], ask=lambda _p: next(answers))
+            rows = list(csv.DictReader(path.open(encoding="utf-8")))
+        self.assertEqual([r["review_status"] for r in rows[:4]], ["approved", "approved", "rejected", "approved"])
+        self.assertEqual(rows[3]["label"], "spam")
+
+
 if __name__ == "__main__":
     unittest.main()
