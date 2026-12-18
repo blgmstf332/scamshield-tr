@@ -1,6 +1,7 @@
 
 import json
 import math
+import os
 import re
 from pathlib import Path
 from functools import lru_cache
@@ -21,6 +22,15 @@ MODEL_DIR = (
 )
 
 MODEL_VERSION = "BERTURK_V3_OPTIMIZED"
+
+# 18.12.2026 karari: decision_config.json icindeki 1.25 phishing carpani
+# varsayilan olarak UYGULANMAZ (handoff 6.8 / 8.2). Model ham argmax ile
+# karar verir. Eski davranisi karsilastirma icin acmak gerekirse:
+#   SCAMSHIELD_USE_PHISHING_MULTIPLIER=1
+USE_PHISHING_MULTIPLIER = (
+    os.getenv("SCAMSHIELD_USE_PHISHING_MULTIPLIER", "").strip().lower()
+    in {"1", "true", "yes", "on"}
+)
 
 LABELS = {
     0: "normal",
@@ -119,6 +129,10 @@ def load_model():
     if not math.isfinite(multiplier) or multiplier <= 0:
         raise ValueError("Gecersiz karar carpani.")
 
+    if not USE_PHISHING_MULTIPLIER:
+        # log(1.0) = 0 -> logit'lere ek bir kayma uygulanmaz.
+        multiplier = 1.0
+
     expected_labels = {
         i: name.lower()
         for i, name in model.config.id2label.items()
@@ -155,7 +169,7 @@ def predict_text(text: str) -> dict:
 
         logits = model(**inputs).logits.float()
 
-        # Optimize edilmis phishing karar kurali
+        # Carpan kapaliysa (varsayilan) log(1.0) = 0 eklenir.
         logits[:, 2] += math.log(multiplier)
 
         probabilities = torch.softmax(
@@ -172,6 +186,10 @@ def predict_text(text: str) -> dict:
     return {
         "label": LABELS[predicted_id],
         "label_id": predicted_id,
-        "model_version": MODEL_VERSION,
+        "model_version": (
+            MODEL_VERSION
+            if multiplier != 1.0
+            else f"{MODEL_VERSION}_NO_MULTIPLIER"
+        ),
         "class_probabilities": scores,
     }
