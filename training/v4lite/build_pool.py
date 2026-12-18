@@ -29,6 +29,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -104,22 +106,59 @@ def load_imc25() -> list[dict]:
     return rows
 
 
+def _parse_loose_csv(path: Path) -> list[tuple[str, str]]:
+    """Tırnaklanmamış virgüllü/çok satırlı metin içeren 'metin,etiket' dosyası.
+
+    UCI trspam.csv standart CSV değil (e-posta gövdesinde tırnaksız virgül ve
+    satır sonu var). Satırlar, sonu bilinen bir etiketle biten satıra kadar
+    birleştirilir; etiket son ayraçtan sonra okunur.
+    """
+    raw = None
+    for enc in ("utf-8-sig", "cp1254", "iso-8859-9"):
+        try:
+            raw = path.read_text(encoding=enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    if raw is None:
+        raise SystemExit(f"Dosya okunamadı (kodlama): {path}")
+    end = re.compile(r'^(?P<body>.*)[,;\t]\s*"?(?P<label>[^,;\t"]{1,20})"?\s*$', re.S)
+    lines = raw.splitlines()
+    if lines and re.search(r"(?i)\b(text|classification|label)\b", lines[0]) and len(lines[0]) < 60:
+        lines = lines[1:]
+    records, buf = [], []
+    for line in lines:
+        buf.append(line)
+        m = end.match(line)
+        if m and map_label(m.group("label").strip()) is not None:
+            body = "\n".join(buf[:-1] + [m.group("body")]).strip().strip('"').strip()
+            records.append((body, m.group("label").strip()))
+            buf = []
+    if buf:
+        print(f"UYARI: {path.name} sonunda etiketsiz {len(buf)} satır atlandı.", file=sys.stderr)
+    return records
+
+
 def load_uci() -> list[dict]:
     path = RAW_DIR / "uci_trspam" / "trspam.csv"
     if not path.exists():
         return []
-    df = _read_csv(path)
-    tcol = _pick(df.columns, TEXT_COLS) or df.columns[0]
-    lcol = _pick(df.columns, LABEL_COLS) or df.columns[-1]
-    uniques = sorted(df[lcol].unique())[:10]
-    mapped = {u: map_label(u) for u in uniques}
-    if any(v is None for v in mapped.values()):
-        raise SystemExit(f"UCI etiket değerleri tanınmadı: {mapped}. common._LABEL_ALIASES'e ekleyin.")
-    return [_row(r[tcol], map_label(r[lcol]), source="UCI_TURKISH_SPAM_V01",
+    try:
+        df = _read_csv(path)
+        tcol = _pick(df.columns, TEXT_COLS) or df.columns[0]
+        lcol = _pick(df.columns, LABEL_COLS) or df.columns[-1]
+        pairs = list(zip(df[tcol], df[lcol]))
+        if any(map_label(lab) is None for _, lab in pairs):
+            raise ValueError("etiket sütunu tanınmadı")
+    except (pd.errors.ParserError, ValueError):
+        pairs = _parse_loose_csv(path)
+    labels = Counter(lab for _, lab in pairs)
+    print(f"UCI trspam: {len(pairs)} kayıt okundu, etiketler: {dict(labels)} (beklenen 826 = 330 spam + 496 normal)")
+    return [_row(text, map_label(lab), source="UCI_TURKISH_SPAM_V01",
                  origin="REPORTED_REAL_TR", license_="CC BY 4.0",
                  url="https://archive.ics.uci.edu/dataset/530/turkish+spam+v01",
                  date="2019", channel="EMAIL")
-            for _, r in df.iterrows()]
+            for text, lab in pairs]
 
 
 def load_olta(limit: int, seed: int) -> list[dict]:
@@ -239,7 +278,15 @@ def build(args) -> dict:
     report: dict = {"params": {k: str(v) for k, v in vars(args).items()}}
 
     # 1) Kaynakları yükle
-    rows = load_imc25() + load_uci() + load_olta(args.olta_limit, args.seed)
+    rows, load_errors = [], {}
+    for name, loader in (("IMC25", load_imc25), ("UCI", load_uci),
+                         ("OLTA_TR", lambda: load_olta(args.olta_limit, args.seed))):
+        try:
+            rows += loader()
+        except Exception as exc:  # bir kaynak bozuksa diğerleriyle devam et, raporla
+            load_errors[name] = f"{type(exc).__name__}: {exc}"
+            print(f"UYARI: {name} yüklenemedi, atlanıyor: {load_errors[name]}", file=sys.stderr)
+    report["load_errors"] = load_errors
     for p in args.local:
         rows += load_local(Path(p))
     if not rows:
@@ -426,7 +473,7 @@ def build(args) -> dict:
 def render_md(r: dict) -> str:
     lines = ["# V4-lite veri havuzu raporu", "",
              "Sayılar bu çalıştırmaya aittir; gerçek ve sentetik kayıtlar ayrı gösterilir.", ""]
-    for key in ("loaded_by_source", "protected_texts", "excluded_overlap", "exact_duplicates_removed",
+    for key in ("load_errors", "loaded_by_source", "protected_texts", "excluded_overlap", "exact_duplicates_removed",
                 "template_groups", "mixed_label_groups", "after_template_cap",
                 "after_source_and_synthetic_caps", "synthetic_dropped_from_val", "short_phishing_le100",
                 "review_queue_by_reason", "final_by_split_label", "final_by_origin_label",

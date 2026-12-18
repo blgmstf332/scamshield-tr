@@ -73,6 +73,15 @@ class MetricsTests(unittest.TestCase):
 
 class BuildPoolTests(unittest.TestCase):
 
+    def test_loose_csv_with_unquoted_commas_and_newlines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trspam.csv"
+            path.write_text("text,classification\nMerhaba, yarın 10da.,normal\n"
+                            "KAZANDINIZ, hemen\ntıklayın, son gün,spam\n", encoding="cp1254")
+            rows = build_pool._parse_loose_csv(path)
+        self.assertEqual(rows, [("Merhaba, yarın 10da.", "normal"),
+                                ("KAZANDINIZ, hemen\ntıklayın, son gün", "spam")])
+
     def test_end_to_end_excludes_protected_and_keeps_groups_apart(self):
         random.seed(3)
         words = ("ev okul araba kitap çay kahve yarın akşam toplantı proje market tatil deniz film "
