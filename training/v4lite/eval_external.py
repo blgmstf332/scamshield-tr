@@ -1,6 +1,8 @@
 """Bir modeli bağımsız/teşhis setinde ölçer (yalnız model etiketi; sinyal katmanı yok).
 
 Örnekler (proje kökünde):
+    # Havuzun OOD doğrulama seti (build_pool çıktısı da okunur)
+    python -m training.v4lite.eval_external --model v3 --cases data/v4lite/val_ood.csv
     # V3 baseline, Bulwark dev
     python -m training.v4lite.eval_external --model v3
     # V4-lite checkpoint, aynı set, V3 ile eşli karşılaştırma
@@ -37,6 +39,9 @@ TEST_LOG = EVAL_DIR / "test_runs.log"
 def load_cases(path: Path) -> list[dict]:
     with path.open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
+    if rows and {"ID", "TEXT", "LABEL_STR"} <= set(rows[0]):  # build_pool çıktısı (val_id/val_ood)
+        rows = [{"id": r["ID"], "text": r["TEXT"], "expected": r["LABEL_STR"],
+                 "source": r.get("SOURCE_NAME", "")} for r in rows]
     if not rows or not {"id", "text", "expected"} <= set(rows[0]):
         raise SystemExit(f"{path}: id,text,expected sütunları gerekli.")
     skipped = [r for r in rows if r["expected"] == "uncertain"]
@@ -110,7 +115,8 @@ def main(argv=None) -> int:
         rows.append({"id": c["id"], "expected": c["expected"], "predicted": res["label"],
                      **{f"p_{k}": round(float(pr[k]), 6) for k in CLASSES},
                      "confidence": round(max(pr.values()), 6),
-                     "correct": int(res["label"] == c["expected"]), "text": c["text"]})
+                     "correct": int(res["label"] == c["expected"]), "source": c.get("source", ""),
+                     "text": c["text"]})
 
     probs = np.array([[r[f"p_{k}"] for k in CLASSES] for r in rows])
     metrics = summarize([r["expected"] for r in rows], [r["predicted"] for r in rows], probs)
