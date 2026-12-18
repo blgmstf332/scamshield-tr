@@ -130,8 +130,18 @@ def _check_prediction(raw: Any) -> dict[str, Any]:
 def analyze_text(
     text: str,
     predictor: Callable[[str], dict[str, Any]] | None = None,
+    *,
+    channel: str = "text",
+    enable_email_expert: bool = False,
 ) -> dict[str, Any]:
-    """Metin, OCR ve Whisper için ortak analiz fonksiyonu."""
+    """Metin, OCR ve Whisper için ortak analiz fonksiyonu.
+
+    `channel` yalnızca sonuçta raporlanır. `enable_email_expert` geriye dönük
+    uyumluluk için kabul edilir ancak UYGULANMAZ: Hybrid V1 / Multi-B e-posta
+    uzmanı 120 mesajlık dev setinde BERTurk'ten kötü sonuç vermiş ve doğru
+    Spam kararlarını Normal'e çevirmiştir (handoff 6.7, 8.2). Model kararını
+    veto eden bir katman bu sürümde kullanılmaz.
+    """
 
     if not isinstance(text, str):
         raise TypeError("Analiz girdisi metin olmalıdır.")
@@ -200,4 +210,6 @@ def analyze_text(
         "model_signal_conflict": model_signal_conflict,
         "red_flags": _red_flags(signals),
         "signals": signals,
+        "channel": channel,
+        "email_expert_used": False,
     }

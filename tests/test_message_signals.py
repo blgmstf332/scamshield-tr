@@ -63,6 +63,12 @@ class ScamSignalTests(unittest.TestCase):
     def test_sifre_guncelle_tehdit(self):
         self.assertEqual(risk("Banka hesabınız bloke edildi. Şifrenizi güncelleyin."), "high")
 
+    def test_kart_bilgisi_iletin(self):
+        self.assertEqual(risk("Abonelik borcunuz var. Kart bilgilerinizi mesajla iletin."), "high")
+
+    def test_gonderiniz_emir(self):
+        self.assertIn("SHARE_CODE_OR_PASSWORD", codes("Kodunuzu bize gönderiniz."))
+
     def test_kayit_ucreti(self):
         text = (
             "İş başvurunuz kabul edildi. İşe giriş işlemlerini başlatmak için "
@@ -99,6 +105,11 @@ class HardNegativeTests(unittest.TestCase):
         text = "Güvenlik nedeniyle doğrulama kodunuzu hiç kimseyle paylaşmayın. Banka çalışanları sizden bu kodu istemez."
         self.assertNotIn("SHARE_CODE_OR_PASSWORD", codes(text))
         self.assertEqual(risk(text), "none")
+
+    def test_gonderiniz_isim(self):
+        # "Gönderiniz" = kargonuz; emir kipi sayılmamalı.
+        self.assertNotIn("UPFRONT_FEE", codes("Gönderiniz gümrükte takıldı"))
+        self.assertEqual(risk("Gönderiniz dağıtıma çıkarılmıştır."), "none")
 
     def test_otp_mesaji(self):
         text = "Doğrulama kodunuz: 482913. Bu kodu kimseyle paylaşmayınız."

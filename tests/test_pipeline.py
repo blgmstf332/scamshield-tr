@@ -156,5 +156,19 @@ class SignalIntegrationTests(unittest.TestCase):
         self.assertTrue(result["signals"]["urls"][0]["is_shortener"])
 
 
+    def test_eski_app_parametreleri(self):
+        # Yerel app.py channel / enable_email_expert gönderebilir.
+        result = analyze_text(
+            "Merhaba",
+            _fixed("normal", 0.9, 0.05, 0.05),
+            channel="email",
+            enable_email_expert=True,
+        )
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["channel"], "email")
+        self.assertFalse(result["email_expert_used"])
+        self.assertEqual(result["label"], "normal")
+
+
 if __name__ == "__main__":
     unittest.main()

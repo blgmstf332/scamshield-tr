@@ -89,7 +89,7 @@ def _sentences(folded: str) -> list[tuple[int, int]]:
 # ("paylasmayin", "iletmeyiniz") kelime sınırı nedeniyle eşleşmez.
 _REQUEST = (
     r"(?:"
-    r"paylas(?:in|iniz)?|ilet(?:in|iniz)?|gonder(?:in|iniz)?|"
+    r"paylas(?:in|iniz)?|ilet(?:in|iniz)?|gonder(?:in|iniz(?=\s*(?:[.!,;:]|$)))?|"
     r"soyle(?:yin|yiniz)?|bildir(?:in|iniz)|yaz(?:in|iniz)|"
     r"gir(?:in|iniz)|ver(?:in|iniz)|okut(?:un|unuz)?|"
     r"(?:paylas|ilet|gonder|soyle|gir|ver|yaz|okut|bildir)m[ae]n(?:iz)?\s+gerek\w*|"
@@ -122,6 +122,11 @@ _PII = re.compile(
     r"bilgi(?:ler)?(?:inizi|ini)\b|adres(?:inizi|ini|\s+bilgi\w*)\b)"
 )
 
+_CARD = re.compile(
+    r"\b(?:kart\s+(?:bilgi|numara|no|sifre)\w*|cvv\w*|cvc\w*|"
+    r"son\s+kullanma\s+tarih\w*)"
+)
+
 _REMOTE_ACCESS = re.compile(
     r"\b(?:anydesk|any\s+desk|teamviewer|team\s+viewer|quicksupport|"
     r"quick\s+support|rustdesk|supremo|ultraviewer|airdroid|"
@@ -132,7 +137,7 @@ _REMOTE_ACCESS = re.compile(
 _PAY = re.compile(
     r"\b(?:ode(?:yin|yiniz)|odeme\s+yap(?:in|iniz)|yatir(?:in|iniz)|"
     r"havale\s+(?:edin|ediniz|yap\w*)|eft\s+yap\w*|"
-    r"transfer\s+(?:edin|ediniz)|gonder(?:in|iniz)|"
+    r"transfer\s+(?:edin|ediniz)|gonder(?:in|iniz(?=\s*(?:[.!,;:]|$)))|"
     r"(?:ode|yatir|gonder|havale\s+et|transfer\s+et)m[ae]n(?:iz)?\s+gerek\w*|"
     r"(?:on\s+)?odeme\s+yap\w*|odeyerek|yatirarak|gondererek|"
     r"(?:odenmesi|yatirilmasi|gonderilmesi)\s+gerek\w*|"
@@ -396,9 +401,12 @@ def detect_signals(text: str) -> dict[str, Any]:
     ) or _sentence_hits(
         text, folded, _SECRET, _VERIFY, ignore=_PROMO_CODE
     )
+    card_hit = _sentence_hits(
+        text, folded, _CARD, f"(?:{_REQUEST}|{_VERIFY})"
+    )
     if pii_hit:
         signals.append(_signal(
-            "SHARE_PII", "medium",
+            "SHARE_PII", "high" if card_hit else "medium",
             "Kişisel, kart veya hesap bilgisi isteniyor",
             "Bilgilerinizi mesajdaki bağlantı veya kişi yerine kurumun "
             "resmî uygulamasından kontrol edin.",
