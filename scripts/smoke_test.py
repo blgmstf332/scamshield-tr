@@ -89,6 +89,7 @@ def run(cases: list[dict], predictor) -> list[dict]:
             "p_phishing": round(scores.get("phishing", 0.0), 4),
             "is_uncertain": result.get("is_uncertain"),
             "model_signal_conflict": result.get("model_signal_conflict"),
+            "final_verdict": result.get("final_verdict"),
             "signal_risk": signals.get("risk_level"),
             "signals": "|".join(s["code"] for s in signals.get("signals", [])),
             "text": case["text"],
@@ -148,6 +149,15 @@ def summarize(results: list[dict], title: str) -> None:
     )
     print(f"Normal mesajda yanlış alarm (model veya orta/yüksek sinyal): {len(false_alarm)}")
     print(f"'Model kararsız' işaretlenen: {sum(bool(r['is_uncertain']) for r in scored)}")
+
+    # Ekranda gösterilen genel değerlendirme dağılımı
+    verdicts = Counter((r["expected"], r["final_verdict"]) for r in scored)
+    print("\nGenel değerlendirme (ekrandaki kart) - beklenen sınıfa göre")
+    for exp in CLASSES:
+        parts = ", ".join(
+            f"{v}={n}" for (e, v), n in sorted(verdicts.items()) if e == exp
+        )
+        print(f"  {exp:<9} {parts}")
 
     # Grup bazlı doğruluk
     groups = defaultdict(list)

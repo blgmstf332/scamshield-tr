@@ -44,6 +44,8 @@ cases = {{
     "link": ("Paketiniz için tıklayın https://bit.ly/3abc <b>x</b>", fixed("phishing", 0.1, 0.1, 0.8)),
     "missing": ("Kodu bana söyleyin lütfen", missing),
     "clean": ("Yarın toplantı 14.00'te.", fixed("normal", 0.95, 0.03, 0.02)),
+    "promo_normal": ("peçetelerde yüzde 50 indirim. Lütfen bayimize uğrayarak bu tekliften yararlanın",
+                     fixed("normal", 0.73, 0.25, 0.02)),
     "iban": ("Şu ibana 100 tl gönder yoksa ceza alırsın", fixed("normal", 0.999, 0.0, 0.001)),
     "fast": ("Degerli musterimiz, OZ**** DE**** tarafindan gonderilen 7.475,00 TL tutarindaki "
              "FAST para transferi hesabiniza gecmistir. Odeabank Iletisim Merkezi'ni "
@@ -118,6 +120,13 @@ class ResultsUiTests(unittest.TestCase):
         self.assertNotIn("Spam / ticari mesaj", banner(at))
         self.assertIn("işlem bildirimi", texts(at.warning))
         self.assertNotIn("İYS", texts(at.info))
+
+    def test_model_normal_ama_kampanya(self):
+        at = run("promo_normal")
+        self.assertFalse(at.exception)
+        self.assertIn("Ticari / kampanya içeriği olabilir", banner(at))
+        self.assertIn("Model sınıflandırması: Normal", banner(at))
+        self.assertIn("İYS", texts(at.info))
 
     def test_temiz(self):
         at = run("clean")

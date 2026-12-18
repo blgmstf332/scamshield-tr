@@ -51,6 +51,13 @@ VERDICT_CONFIG = {
         "color": "#fcd34d",
     },
     "spam": LABEL_CONFIG["spam"],
+    "promotion_likely": {
+        "icon": "🏷️",
+        "title": "Ticari / kampanya içeriği olabilir",
+        "style": "spam",
+        "background": "#352a16",
+        "color": "#fcd34d",
+    },
     "normal": LABEL_CONFIG["normal"],
 }
 
@@ -285,6 +292,12 @@ def render_analysis_result(result: dict) -> None:
                 "**Neden belirsiz?** "
                 f"{reason} Sonucu kesin kabul etmeyin; mesajı "
                 "dikkatle inceleyin."
+            )
+        elif verdict == "promotion_likely":
+            st.warning(
+                "**Neden ticari?** Model mesajı “Normal” olarak sınıflandırdı, "
+                "ancak metinde indirim, kampanya veya teklif ifadeleri var. "
+                "Dolandırıcılık işareti bulunmadı."
             )
         elif verdict == "caution":
             st.warning(

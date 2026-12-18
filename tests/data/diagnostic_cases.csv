@@ -126,3 +126,4 @@ P07,Turkcell'den size özel 20 GB paket sadece 149 TL. Almak için PAKET yazıp 
 P08,Hafta sonu restoranımızda tatlılar %50 indirimli. Rezervasyon için arayın.,spam,claude_manual_2026-12-18,synthetic_manual,new_diagnostic
 U01,Şu ibana 100 tl gönder yoksa ceza alırsın,phishing,mustafa_app_test_2026-12-18,synthetic_manual,app_manual_test
 U02,"Degerli musterimiz, OZ**** DE**** tarafindan gonderilen 7.475,00 TL tutarindaki FAST para transferi hesabiniza gecmistir. Her turlu soru ve destek ihtiyaciniz icin 444 8 444 Odeabank Iletisim Merkezi'ni arayabilirsiniz. B002",normal,"mustafa_app_test_2026-12-18 (OCR, isimler maskeli)",reported_real_screenshot_unverified,app_manual_test
+U03,peçetelerde yüzde 50 indirim.Lütfen bayimize uğrayarak bu tekliften yararlanın,spam,mustafa_app_test_2026-12-18,synthetic_manual,app_manual_test

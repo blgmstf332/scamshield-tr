@@ -196,6 +196,8 @@ class SignalIntegrationTests(unittest.TestCase):
     def test_final_verdict_sirasi(self):
         cases = [
             ("Merhaba", _fixed("normal", 0.95, 0.03, 0.02), "normal"),
+            ("peçetelerde yüzde 50 indirim. Lütfen bayimize uğrayarak bu tekliften yararlanın",
+             _fixed("normal", 0.73, 0.25, 0.02), "promotion_likely"),
             ("Yeni sezonda %30 indirim!", _fixed("spam", 0.05, 0.9, 0.05), "spam"),
             ("Merhaba", _fixed("phishing", 0.05, 0.05, 0.9), "phishing"),
             ("Merhaba", _fixed("normal", 0.45, 0.35, 0.20), "uncertain"),
