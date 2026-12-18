@@ -166,11 +166,13 @@ class BuildPoolTests(unittest.TestCase):
 class ReviewPairsTests(unittest.TestCase):
 
     def test_review_writes_status(self):
-        import shutil
         from training.v4lite import review_pairs
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "mp.csv"
-            shutil.copy(review_pairs.DEFAULT, path)
+            fields, rows0 = review_pairs.load(review_pairs.DEFAULT)
+            for r in rows0:
+                r["review_status"] = "pending"
+            review_pairs.save(path, fields, rows0)
             answers = iter(["", "2", "s", "r", "", "q"])
             review_pairs.main(["--file", str(path)], ask=lambda _p: next(answers))
             rows = list(csv.DictReader(path.open(encoding="utf-8")))
