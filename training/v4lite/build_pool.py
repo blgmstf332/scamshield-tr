@@ -499,6 +499,14 @@ def build(args) -> dict:
         real = bulwark[(bulwark["subset"] == "real_sms")]
         amb = real.get("ambiguous", pd.Series(False, index=real.index)).map(lambda v: v is True or str(v).lower() == "true")
         report["bulwark_ambiguous_excluded"] = int(amb.sum())
+        report["bulwark_ambiguous_by_label"] = real[amb]["label_v3"].value_counts().to_dict()
+        # Belirsiz işaretli satırlar (18.12: neredeyse tamamı bahis 'fraud') başlık metriğine
+        # girmez; ayrı bir teşhis dosyası olarak raporlanır.
+        amb_rows = real[amb].rename(columns={"label_v3": "expected"})
+        amb_rows.reindex(columns=["text", "expected", "label", "category", "channel", "sender_type",
+                                  "difficulty", "eval_split"]).assign(
+            id=[f"BW_amb_{i:03d}" for i in range(len(amb_rows))]).to_csv(
+            out_dir / "eval" / "bulwark_real_sms_ambiguous.csv", index=False, encoding="utf-8")
         real = real[~amb].copy()
         real["orig_split"] = real["eval_split"]
         report["bulwark_original_split"] = pd.crosstab(real["orig_split"], real["label_v3"]).to_dict(orient="index")
@@ -559,7 +567,8 @@ def render_md(r: dict) -> str:
                 "review_queue_by_reason", "final_by_split_label", "final_by_origin_label", "final_by_verification_label",
                 "final_by_source_label", "final_char_len_median_by_label",
                 "bulwark_split_mode", "bulwark_original_split", "bulwark_resplit_groups_overlap",
-                "bulwark_real_sms_dev", "bulwark_real_sms_test", "bulwark_ambiguous_excluded"):
+                "bulwark_real_sms_dev", "bulwark_real_sms_test", "bulwark_ambiguous_excluded",
+                "bulwark_ambiguous_by_label"):
         if key in r:
             lines += [f"## {key}", "", "```", json.dumps(r[key], ensure_ascii=False, indent=2, default=str),
                       "```", ""]
