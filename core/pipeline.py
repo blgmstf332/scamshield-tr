@@ -14,10 +14,11 @@ from modules.message_signals import detect_signals
 CLASSES = ("normal", "spam", "phishing")
 logger = logging.getLogger(__name__)
 
-# Belirsizlik eşikleri. Kalibre EDİLMEMİŞ softmax skorları üzerinde,
-# bağımsız bir doğrulama kümesi olmadan seçilmiş temkinli başlangıç
-# değerleridir; 120 challenge setine göre ayarlanmamıştır.
-MIN_TOP_PROBABILITY = 0.55
+# Belirsizlik eşikleri. Challenge ve Bulwark test setine göre ayarlanmamıştır.
+# 19.12.2026: kalibre V3 skorlarında (T=4.40) geliştirme verisinde seçildi:
+# kapsam 0.89, karar verilenlerde hata 0.26, belirsizlerde 0.68.
+# Kalibrasyon dosyası yoksa skorlar ~0.99 olur ve bu eşik pratikte devreye girmez.
+MIN_TOP_PROBABILITY = 0.60
 MIN_MARGIN = 0.20
 
 
