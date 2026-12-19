@@ -161,6 +161,7 @@ def _check_prediction(raw: Any) -> dict[str, Any]:
         "label": label,
         "model_version": version.strip(),
         "class_probabilities": scores,
+        "calibrated": raw.get("calibrated") is True,
     }
 
 
@@ -261,7 +262,7 @@ def analyze_text(
         "label": prediction["label"],
         "model_version": prediction["model_version"],
         "class_probabilities": scores,
-        "probabilities_calibrated": False,
+        "probabilities_calibrated": prediction["calibrated"],
         "is_uncertain": is_uncertain,
         "uncertainty_reason": uncertainty_reason,
         "model_signal_conflict": model_signal_conflict,

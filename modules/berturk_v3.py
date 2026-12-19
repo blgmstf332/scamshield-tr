@@ -32,6 +32,27 @@ USE_PHISHING_MULTIPLIER = (
     in {"1", "true", "yes", "on"}
 )
 
+# Sıcaklık ölçekleme (temperature scaling). Dosya training/v4lite/calibrate_v3.py
+# ile üretilir ve git'te tutulur. Etiketi (argmax) DEĞİŞTİRMEZ; yalnız skorları
+# yumuşatır/keskinleştirir. Kapatmak için: SCAMSHIELD_DISABLE_CALIBRATION=1
+CALIBRATION_PATH = Path(__file__).resolve().parent / "calibration" / "berturk_v3.json"
+USE_CALIBRATION = (
+    os.getenv("SCAMSHIELD_DISABLE_CALIBRATION", "").strip().lower()
+    not in {"1", "true", "yes", "on"}
+)
+
+
+@lru_cache(maxsize=1)
+def load_temperature() -> float:
+    if not USE_CALIBRATION or not CALIBRATION_PATH.is_file():
+        return 1.0
+    try:
+        value = float(json.loads(CALIBRATION_PATH.read_text(encoding="utf-8"))["temperature"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 1.0
+    return value if math.isfinite(value) and 0.05 <= value <= 20 else 1.0
+
+
 LABELS = {
     0: "normal",
     1: "spam",
@@ -172,8 +193,10 @@ def predict_text(text: str) -> dict:
         # Carpan kapaliysa (varsayilan) log(1.0) = 0 eklenir.
         logits[:, 2] += math.log(multiplier)
 
+        temperature = load_temperature()
+
         probabilities = torch.softmax(
-            logits, dim=-1
+            logits / temperature, dim=-1
         )[0]
 
     predicted_id = int(probabilities.argmax().item())
@@ -183,13 +206,19 @@ def predict_text(text: str) -> dict:
         for i in LABELS
     }
 
+    version = (
+        MODEL_VERSION
+        if multiplier != 1.0
+        else f"{MODEL_VERSION}_NO_MULTIPLIER"
+    )
+    if temperature != 1.0:
+        version += "_CAL"
+
     return {
         "label": LABELS[predicted_id],
         "label_id": predicted_id,
-        "model_version": (
-            MODEL_VERSION
-            if multiplier != 1.0
-            else f"{MODEL_VERSION}_NO_MULTIPLIER"
-        ),
+        "model_version": version,
         "class_probabilities": scores,
+        "calibrated": temperature != 1.0,
+        "temperature": temperature,
     }

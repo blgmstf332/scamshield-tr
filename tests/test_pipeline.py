@@ -43,6 +43,18 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(result["model_signal_conflict"])
         self.assertFalse(result["probabilities_calibrated"])
 
+    def test_kalibre_bayragi_aktarilir(self):
+        def fake_predictor(text):
+            return {
+                "label": "normal",
+                "model_version": "test-model_CAL",
+                "class_probabilities": {"normal": 0.7, "spam": 0.2, "phishing": 0.1},
+                "calibrated": True,
+            }
+
+        result = analyze_text("Toplantı yarın saat 10'da", fake_predictor)
+        self.assertTrue(result["probabilities_calibrated"])
+
     def test_gecersiz_etiket(self):
         def bad_predictor(text):
             return {

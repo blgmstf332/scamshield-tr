@@ -152,10 +152,16 @@ def _render_scores(result: dict) -> None:
             value = min(max(float(value), 0.0), 1.0)
             st.progress(value, text=f"{CLASS_NAMES[key]}: %{value * 100:.1f}")
 
-        st.caption(
-            "Bu skorlar kalibre edilmemiştir; gerçek dolandırıcılık "
-            "olasılığı olarak yorumlanmamalıdır."
-        )
+        if result.get("probabilities_calibrated"):
+            st.caption(
+                "Skorlar sıcaklık ölçeklemesiyle kalibre edildi (geliştirme "
+                "verisiyle). Yine de kesin dolandırıcılık olasılığı değildir."
+            )
+        else:
+            st.caption(
+                "Bu skorlar kalibre edilmemiştir; gerçek dolandırıcılık "
+                "olasılığı olarak yorumlanmamalıdır."
+            )
 
         version = result.get("model_version")
         if version:
@@ -262,7 +268,10 @@ def render_analysis_result(result: dict) -> None:
     model_score = scores.get(label)
     model_line = f"Model sınıflandırması: {CLASS_NAMES.get(label, label)}"
     if isinstance(model_score, (int, float)):
-        model_line += f" (skor %{float(model_score) * 100:.1f}, kalibre değil)"
+        model_line += (
+            f" (skor %{float(model_score) * 100:.1f}"
+            + (", kalibre)" if result.get("probabilities_calibrated") else ", kalibre değil)")
+        )
 
     with st.container(border=True):
 
