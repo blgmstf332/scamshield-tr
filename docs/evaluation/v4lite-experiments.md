@@ -131,6 +131,30 @@ Tek phishing kaydı doğru tahmin edildi. 3 sınıflı macro-F1'i (0,587) düş�
 
 Bulgu: Gerçek SMS'te V3'ün ana hatası, meşru mesajların üçte birini spam veya phishing olarak işaretlemesidir. Belirsiz eşiğinin bu yanlış alarmların ne kadarını yakaladığı test setinde ayrıca ölçülmedi.
 
+## 6b. Ayrı phishing/dolandırıcılık değerlendirmesi (20.12.2026)
+
+Bulwark gerçek SMS'te net phishing yalnızca 4 kayıt olduğu için, geliştirme kararlarında hiç kullanılmamış CC BY 4.0 kaynaklardan katmanlar kuruldu. Betik: `training/v4lite/eval_phishing.py`. Model: V3 (kalibre). "Uygulama", model ve davranış sinyallerinin birleşimini ifade eder (`final_verdict`). Hiçbir eşik bu sonuçlara göre seçilmedi. IMC25 mesajlarının hiçbirinin V3 havuzunda yakın benzeri yok (char TF-IDF kosinüs < 0,85).
+
+P katmanlarındaki oran yakalama (recall), N katmanlarındaki oran yanlış alarmdır. Köşeli parantez içinde %95 Wilson güven aralığı verilmiştir.
+
+| Katman | n | Model "phishing" | Model phishing veya spam | Uygulama "tehlikeli" | Uygulama herhangi bir uyarı |
+|---|---|---|---|---|---|
+| P1 IMC25 gerçek smishing, maskesiz | 22 | 0,45 [0,27–0,65] | 0,91 [0,72–0,97] | 0,45 [0,27–0,65] | 0,91 [0,72–0,97] |
+| P2 IMC25 gerçek smishing, 2+ maske | 56 | 0,11 [0,05–0,21] | 0,82 [0,70–0,90] | 0,11 [0,05–0,21] | 0,84 [0,72–0,91] |
+| P3 Bulwark gerçek fraud, bahis dışı | 7 | 0,29 [0,08–0,64] | 0,43 [0,16–0,75] | 0,43 [0,16–0,75] | 0,71 [0,36–0,92] |
+| P4 Bulwark gerçek bahis fraud | 125 | 0,02 [0,00–0,06] | 1,00 [0,97–1,00] | 0,54 [0,45–0,62] | 1,00 [0,97–1,00] |
+| P5 Bulwark sentetik zor fraud | 61 | 0,77 [0,65–0,86] | 0,84 [0,72–0,91] | 0,82 [0,71–0,90] | 0,87 [0,76–0,93] |
+| N1 Bulwark gerçek meşru SMS | 193 | 0,12 [0,09–0,18] | 0,42 [0,36–0,50] | 0,14 [0,10–0,20] | 0,52 [0,45–0,59] |
+| N2 Bulwark sentetik meşru | 37 | 0,14 [0,06–0,28] | 0,16 [0,08–0,31] | 0,14 [0,06–0,28] | 0,32 [0,20–0,49] |
+
+Yorum:
+
+- **Gerçek dolandırıcılık mesajlarının çoğunda kullanıcı uyarılıyor, ama tür çoğunlukla yanlış adlandırılıyor.** Maskesiz gerçek smishing'lerin %91'ine uyarı veriliyor, ancak yalnızca %45'i "phishing" olarak işaretleniyor; geri kalanı "spam" görünüyor. Bahis dolandırıcılığında uyarı oranı %100. Model bunların neredeyse tamamına spam diyor. Davranış sinyalleri yarısını "tehlikeli" seviyesine çıkarıyor.
+- **Sentetik zor sette sonuç daha iyi** (model phishing 0,77). Bu, gerçek mesajlardaki performansın yerine geçmez.
+- **Maskeleme kritik bilgiyi siliyor.** 2+ maskeli gerçek mesajlarda phishing etiketi 0,45'ten 0,11'e düşüyor. Proje kuralına uygun olarak bu katman ayrı raporlanmıştır.
+- **Bedeli yanlış alarm.** Gerçek meşru SMS'lerin %52'si bir tür uyarı alıyor ("Belirsiz", "dikkat" ve "spam" dahil). "Tehlikeli" seviyesinde uyarı alanlar ise %14.
+- Gerçek bahis dışı fraud örneği yalnızca 7 tane. Bu katmanın güven aralığı çok geniş.
+
 ## 7. Sınırlamalar
 
 - Bulwark'ta net phishing çok az. Gerçek phishing için iki modelin de görmediği güvenilir bir test seti yok.
