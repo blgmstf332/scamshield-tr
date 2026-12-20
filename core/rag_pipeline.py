@@ -9,6 +9,7 @@ import httpx2
 import re
 from modules.retriever_v3 import retrieve_documents
 from modules.prompts import SYSTEM_PROMPT, build_prompt
+from modules.small_talk import small_talk_answer
 from modules.chat_memory import (
     build_retrieval_query,
     build_history_context,
@@ -48,6 +49,16 @@ def ask_chatbot(question: str, history: list | None = None) -> dict:
 
     question = question.strip()
     history = history or []
+
+    # Selam, nasılsın, teşekkürler gibi mesajlar bilgi tabanında karşılık
+    # bulamaz. Bunlara yerel, sabit bir cevap ver; RAG ve Gemini çağrılmaz.
+    small_talk = small_talk_answer(question)
+    if small_talk:
+        return {
+            "status": "small_talk",
+            "answer": small_talk,
+            "sources": [],
+        }
 
        # Hassas verileri yerel ortamda maskele
     question = mask_sensitive_text(question)
