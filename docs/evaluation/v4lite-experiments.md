@@ -117,6 +117,18 @@ V3 (kalibre, etiketler kalibrasyondan etkilenmez), n = 154 (97 normal / 56 spam 
 - spam: P 0,73, R 0,98
 - ECE 0,112 (kalibre)
 
+Aynı karışıklık matrisinin farklı özetleri (yeni ölçüm değil; GA, matristen 5.000 bootstrap ile):
+
+| Özet | Değer | %95 GA |
+|---|---|---|
+| Accuracy (3 sınıf) | 0,779 (120/154) | 0,708–0,844 |
+| Macro-F1, normal + spam (tek phishing satırı hariç) | 0,817 | 0,753–0,874 |
+| Macro-F1, normal vs zararlı/istenmeyen (spam+phishing birleşik) | 0,785 | 0,714–0,848 |
+| Zararlı/istenmeyen yakalama (recall) | 1,00 (57/57) | — |
+| Meşru mesajlarda yanlış alarm oranı | 0,34 (33/97) | 0,25–0,44 |
+
+Tek phishing kaydı doğru tahmin edildi. 3 sınıflı macro-F1'i (0,587) düşüren şey, 14 mesajın yanlışlıkla phishing denmesi (phishing precision 0,07). Phishing sınıfı için bu test setinden sonuç çıkarılamaz.
+
 Bulgu: Gerçek SMS'te V3'ün ana hatası, meşru mesajların üçte birini spam veya phishing olarak işaretlemesidir. Belirsiz eşiğinin bu yanlış alarmların ne kadarını yakaladığı test setinde ayrıca ölçülmedi.
 
 ## 7. Sınırlamalar
