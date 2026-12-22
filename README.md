@@ -256,6 +256,10 @@ ScamShield TR bir akademik karar destek prototipidir. Kesin güvenlik garantisi 
 | [Mustafa Kılıç](https://github.com/blgmstf332) | Yazılım geliştirme, Streamlit arayüzü, OCR, ses analizi, URL kontrolü, RAG ve sistem entegrasyonu |
 | [Halil İbrahim Şahin](https://github.com/halilsahintr) | Makine öğrenmesi, NLP, veri hazırlama ve BERTurk model geliştirme |
 
+## Yapay zekâ desteği
+
+Kodun, analiz betiklerinin ve belgelerin bir bölümü yapay zekâ tabanlı bir kodlama asistanı (Claude) desteğiyle yazılmıştır. Deney kararları, etiket onayları ve sonuçların yorumu proje ekibine aittir.
+
 ## Lisans ve yayın durumu
 
 Proje akademik amaçla geliştirilmiştir. Kaynak kodu lisansı, veri ve model dağıtım izinleri ile üçüncü taraf servis koşulları kesinleştirilmeden açık kaynak veya serbest dağıtım iddiasında bulunulmamaktadır.
