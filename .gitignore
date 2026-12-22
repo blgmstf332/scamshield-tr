@@ -268,3 +268,10 @@ Thumbs.db
 *.bak.*
 # Local RAG knowledge index
 /knowledge/index_v2/
+
+# Smoke test outputs
+reports/
+
+# V4-lite veri ve değerlendirme dosyaları (lisans: kaynaklara bakın; yeniden dağıtılmaz)
+/data/v4lite/
+/models/berturk_v4lite*/

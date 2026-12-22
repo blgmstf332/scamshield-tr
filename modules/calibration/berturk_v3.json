@@ -1,0 +1,159 @@
+{
+  "model": "BERTURK_V3_OPTIMIZED (çarpan kapalı)",
+  "temperature": 4.400000000000004,
+  "created": "2026-12-19",
+  "fitted_on": {
+    "bulwark_real_sms_dev.csv": "94832f008f5e61924d8ec6476fea7343ed6cb22115b366826838357dbfc793cc",
+    "diagnostic_cases.csv": "26b2b5c721982f067107c8df78b1de3c9f80df9a455da5d8e585a0287fdee0d0"
+  },
+  "n": 281,
+  "nll_before": 1.8341434001922607,
+  "nll_after": 0.7226905822753906,
+  "ece_before": 0.2809939331431406,
+  "ece_after": 0.09097515497343397,
+  "per_set": {
+    "bulwark_real_sms_dev.csv": {
+      "ece_before": 0.32333324378536593,
+      "ece_after": 0.16846860858701887
+    },
+    "diagnostic_cases.csv": {
+      "ece_before": 0.2289099116174001,
+      "ece_after": 0.06951483563771325
+    }
+  },
+  "note": "Geliştirme verisiyle ölçüldü (iyimser). Etiket değişmez. Bulwark testi kullanılmadı.",
+  "check_sets": {
+    "FINAL_CHALLENGE_V1.csv": {
+      "ece_before": 0.39374161561330157,
+      "ece_after": 0.1435034697254499
+    }
+  },
+  "uncertainty_table_dev": [
+    {
+      "min_top": 0.45,
+      "min_margin": 0.1,
+      "coverage": 0.9608540925266904,
+      "error_covered": 0.28888888888888886,
+      "error_abstained": 0.6363636363636364
+    },
+    {
+      "min_top": 0.45,
+      "min_margin": 0.2,
+      "coverage": 0.9395017793594306,
+      "error_covered": 0.2840909090909091,
+      "error_abstained": 0.5882352941176471
+    },
+    {
+      "min_top": 0.45,
+      "min_margin": 0.3,
+      "coverage": 0.9039145907473309,
+      "error_covered": 0.2677165354330709,
+      "error_abstained": 0.6296296296296297
+    },
+    {
+      "min_top": 0.5,
+      "min_margin": 0.1,
+      "coverage": 0.9572953736654805,
+      "error_covered": 0.2862453531598513,
+      "error_abstained": 0.6666666666666666
+    },
+    {
+      "min_top": 0.5,
+      "min_margin": 0.2,
+      "coverage": 0.9395017793594306,
+      "error_covered": 0.2840909090909091,
+      "error_abstained": 0.5882352941176471
+    },
+    {
+      "min_top": 0.5,
+      "min_margin": 0.3,
+      "coverage": 0.9039145907473309,
+      "error_covered": 0.2677165354330709,
+      "error_abstained": 0.6296296296296297
+    },
+    {
+      "min_top": 0.55,
+      "min_margin": 0.1,
+      "coverage": 0.9288256227758007,
+      "error_covered": 0.27586206896551724,
+      "error_abstained": 0.65
+    },
+    {
+      "min_top": 0.55,
+      "min_margin": 0.2,
+      "coverage": 0.9288256227758007,
+      "error_covered": 0.27586206896551724,
+      "error_abstained": 0.65
+    },
+    {
+      "min_top": 0.55,
+      "min_margin": 0.3,
+      "coverage": 0.9039145907473309,
+      "error_covered": 0.2677165354330709,
+      "error_abstained": 0.6296296296296297
+    },
+    {
+      "min_top": 0.6,
+      "min_margin": 0.1,
+      "coverage": 0.8896797153024911,
+      "error_covered": 0.256,
+      "error_abstained": 0.6774193548387096
+    },
+    {
+      "min_top": 0.6,
+      "min_margin": 0.2,
+      "coverage": 0.8896797153024911,
+      "error_covered": 0.256,
+      "error_abstained": 0.6774193548387096
+    },
+    {
+      "min_top": 0.6,
+      "min_margin": 0.3,
+      "coverage": 0.8896797153024911,
+      "error_covered": 0.256,
+      "error_abstained": 0.6774193548387096
+    },
+    {
+      "min_top": 0.7,
+      "min_margin": 0.1,
+      "coverage": 0.7793594306049823,
+      "error_covered": 0.2146118721461187,
+      "error_abstained": 0.6129032258064516
+    },
+    {
+      "min_top": 0.7,
+      "min_margin": 0.2,
+      "coverage": 0.7793594306049823,
+      "error_covered": 0.2146118721461187,
+      "error_abstained": 0.6129032258064516
+    },
+    {
+      "min_top": 0.7,
+      "min_margin": 0.3,
+      "coverage": 0.7793594306049823,
+      "error_covered": 0.2146118721461187,
+      "error_abstained": 0.6129032258064516
+    },
+    {
+      "min_top": 0.8,
+      "min_margin": 0.1,
+      "coverage": 0.2918149466192171,
+      "error_covered": 0.10975609756097561,
+      "error_abstained": 0.38190954773869346
+    },
+    {
+      "min_top": 0.8,
+      "min_margin": 0.2,
+      "coverage": 0.2918149466192171,
+      "error_covered": 0.10975609756097561,
+      "error_abstained": 0.38190954773869346
+    },
+    {
+      "min_top": 0.8,
+      "min_margin": 0.3,
+      "coverage": 0.2918149466192171,
+      "error_covered": 0.10975609756097561,
+      "error_abstained": 0.38190954773869346
+    }
+  ]
+}
