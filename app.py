@@ -67,6 +67,12 @@ def show_analysis_result(text: str) -> None:
     render_analysis_result(result)
 
 
+def reset_text_analysis() -> None:
+    """Metin ekranını yeni analiz için boş başlangıç hâline döndürür."""
+    st.session_state.pop("text_analysis", None)
+    st.session_state.pop("text_message_input", None)
+
+
 def sync_uploaded_file(uploaded_file, prefix: str) -> None:
     """Yeni dosya seçildiğinde önceki dosyanın metnini temizler."""
     file_id = (
@@ -147,21 +153,55 @@ if page == "Metin Analizi":
     with st.container(border=True):
         st.write("SMS, WhatsApp veya e-posta metnini aşağıya yapıştırın.")
 
-        mesaj = st.text_area(
-            "Mesaj içeriği",
-            placeholder=(
-                "Örnek: Hesabınız askıya alındı. "
-                "Bilgilerinizi hemen doğrulayın..."
-            ),
-            height=190,
-        )
+        # Sonuç saklanır; böylece "Analizi Başlat" yerine "Yeni Analiz" gösterilir.
+        analysis = st.session_state.get("text_analysis")
 
-        if st.button(
-            "🛡️ Analizi Başlat",
-            type="primary",
-            use_container_width=True,
-        ):
-            show_analysis_result(mesaj)
+        if analysis is None:
+            mesaj = st.text_area(
+                "Mesaj içeriği",
+                placeholder=(
+                    "Örnek: Hesabınız askıya alındı. "
+                    "Bilgilerinizi hemen doğrulayın..."
+                ),
+                height=190,
+                key="text_message_input",
+            )
+
+            if st.button(
+                "🛡️ Analizi Başlat",
+                type="primary",
+                use_container_width=True,
+                key="text_analyze_button",
+            ):
+                if not mesaj.strip():
+                    st.warning("Lütfen analiz edilecek bir metin girin.")
+                else:
+                    with st.spinner("Yapay zekâ mesajı analiz ediyor..."):
+                        result = analyze_text(
+                            mesaj.strip(),
+                            predictor=predict_text,
+                        )
+                    st.session_state["text_analysis"] = {
+                        "text": mesaj,
+                        "result": result,
+                    }
+                    st.rerun()
+        else:
+            # Kilitli kutu: ekrandaki sonuç her zaman bu metne aittir.
+            st.text_area(
+                "Analiz edilen mesaj",
+                value=analysis["text"],
+                height=190,
+                disabled=True,
+            )
+            st.button(
+                "🔄 Yeni Analiz",
+                type="primary",
+                use_container_width=True,
+                key="text_new_analysis_button",
+                on_click=reset_text_analysis,
+            )
+            render_analysis_result(analysis["result"])
 
     with st.expander("Dolandırıcılık işaretleri"):
         st.html("""

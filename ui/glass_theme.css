@@ -42,6 +42,7 @@
 }
 .stTextArea textarea, .stTextInput input, [data-testid="stChatInput"] textarea {color:var(--ss-text) !important; background:#14192d !important;}
 .stTextArea textarea::placeholder, .stTextInput input::placeholder, [data-testid="stChatInput"] textarea::placeholder {color:#a8b3cc !important; opacity:1;}
+.stTextArea textarea:disabled {-webkit-text-fill-color:var(--ss-text) !important; opacity:1; cursor:default;}
 .stButton > button, .stDownloadButton > button, .stFormSubmitButton > button {
   border-radius:12px !important; min-height:44px; font-weight:600; transition:background .16s ease, box-shadow .16s ease;
 }
