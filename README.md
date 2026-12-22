@@ -56,7 +56,7 @@ BERTurk, Türkçe metinlerdeki bağlamsal özellikleri öğrenmek amacıyla üç
 | 1 | Spam | İstenmeyen tanıtım ve toplu mesajlar |
 | 2 | Phishing / Scam | Dolandırıcılık veya oltalama niteliğindeki mesajlar |
 
-V3 Optimized sürümünde metin ön işleme, Transformer tabanlı sınıflandırma ve phishing sınıfına yönelik karar ayarlaması kullanılmaktadır. Arayüz, modelin tahmin ettiği sınıfı gösterir; sonuç kesin bir güvenlik kararı değildir.
+V3 Optimized sürümünde metin ön işleme, Transformer tabanlı sınıflandırma ve sıcaklık ölçekleme ile kalibrasyon kullanılmaktadır. Phishing sınıfına yönelik 1,25 karar çarpanı güncel sürümde varsayılan olarak kapalıdır; aşağıdaki V3 Optimized satırı çarpanlı eski değerlendirmeye aittir. Güncel deneyler ve kalibrasyon sonuçları: [docs/evaluation/v4lite-experiments.md](docs/evaluation/v4lite-experiments.md). Arayüz, modelin tahmin ettiği sınıfı gösterir; sonuç kesin bir güvenlik kararı değildir.
 
 ### Model performansı
 

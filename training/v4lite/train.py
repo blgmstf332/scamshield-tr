@@ -1,7 +1,7 @@
 """V4-lite BERTurk eğitimi (Colab GPU veya yerel CUDA).
 
 Colab:
-    !git clone -b claude/project-thread-bpg32x https://github.com/blgmstf332/scamshield-tr.git
+    !git clone https://github.com/blgmstf332/scamshield-tr.git
     %cd scamshield-tr
     !pip install -q "transformers>=4.40" scikit-learn pandas
     # data/v4lite/ klasörünü (train.csv, val_id.csv, val_ood.csv, eval/) Drive'dan kopyalayın
